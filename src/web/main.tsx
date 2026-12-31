@@ -1,4 +1,5 @@
-import "@fontsource-variable/atkinson-hyperlegible-next";
+import "@fontsource-variable/fredoka";
+import "@fontsource-variable/nunito-sans";
 import "./styles.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";

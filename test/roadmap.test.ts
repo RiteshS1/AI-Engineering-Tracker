@@ -9,6 +9,7 @@ it("never repeats an ID, because progress is stored against it", () => {
 });
 
 it.each(stages)("$id is complete", (stage) => {
+	expect(Object.values(stage.robot).every(Boolean)).toBe(true);
 	expect(stage.topics.length).toBeGreaterThan(3);
 	expect(stage.project.doneWhen.length).toBeGreaterThan(2);
 	expect(stage.questions).toHaveLength(3);

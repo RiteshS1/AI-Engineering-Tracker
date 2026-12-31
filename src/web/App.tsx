@@ -2,8 +2,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { itemIds, stageItems, stages } from "../shared/roadmap.ts";
 import type { Account } from "../shared/types.ts";
 import { ApiError, client, describeError } from "./client.ts";
-import { Passage } from "./Passage.tsx";
+import { Confetti } from "./Confetti.tsx";
+import { Robot } from "./Robot.tsx";
 import { StageView } from "./StageView.tsx";
+import { ThemeButton } from "./ThemeButton.tsx";
 
 const LOGIN_MESSAGES: Record<string, string> = {
 	failed: "GitHub sign-in didn’t finish. Try again.",
@@ -24,6 +26,10 @@ function takeLoginMessage(): string {
 	return LOGIN_MESSAGES[params.get("login") ?? ""] ?? "";
 }
 
+function pickStage(stageId: string): void {
+	window.location.hash = stageId;
+}
+
 export function App() {
 	const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
 	const [account, setAccount] = useState<Account | null>(null);
@@ -33,6 +39,8 @@ export function App() {
 	const [hashStage, setHashStage] = useState(stageFromHash);
 	const [drafts, setDrafts] = useState<Record<string, string>>({});
 	const [savingNote, setSavingNote] = useState<string | null>(null);
+	const [cheer, setCheer] = useState({ count: 0, line: "", stageId: "" });
+	const track = useRef<HTMLElement>(null);
 	const deleteDialog = useRef<HTMLDialogElement>(null);
 	// Saves run one at a time so quick clicks on the same item can't arrive out of order.
 	const saveQueue = useRef<Promise<unknown>>(Promise.resolve());
@@ -73,10 +81,18 @@ export function App() {
 
 	useEffect(() => {
 		const onHashChange = () => {
-			setHashStage(stageFromHash());
-			const title = document.getElementById("stage-title");
-			title?.focus({ preventScroll: true });
-			title?.scrollIntoView();
+			const stageId = stageFromHash();
+			if (!stageId) {
+				return;
+			}
+			setHashStage(stageId);
+			setCheer((value) => ({ ...value, line: "", stageId: "" }));
+			// The new stage renders first, then keyboard and screen reader users land on its title.
+			requestAnimationFrame(() => {
+				const title = document.getElementById("stage-title");
+				title?.focus({ preventScroll: true });
+				title?.closest("article")?.scrollIntoView({ block: "nearest" });
+			});
 		};
 		window.addEventListener("hashchange", onHashChange);
 		return () => window.removeEventListener("hashchange", onHashChange);
@@ -101,6 +117,15 @@ export function App() {
 	const nextStage = next && stages.find((stage) => next.id.startsWith(`${stage.id}/`));
 	const current = stages.find((stage) => stage.id === hashStage) ?? nextStage ?? stages[0];
 
+	// On small screens the stage list scrolls sideways, so keep the current stage in view.
+	useEffect(() => {
+		const link = track.current?.querySelector<HTMLElement>("[aria-current]");
+		if (link && track.current) {
+			track.current.scrollLeft =
+				link.offsetLeft - (track.current.clientWidth - link.offsetWidth) / 2;
+		}
+	}, [current.id, status]);
+
 	const handleError = (error: unknown) => {
 		setMessage(describeError(error));
 		if (error instanceof ApiError && error.code === "signed_out") {
@@ -119,6 +144,21 @@ export function App() {
 
 	const toggle = (itemId: string, done: boolean) => {
 		setMessage("");
+		// Stay on this stage, even when this tick finishes it.
+		setHashStage(current.id);
+		if (done) {
+			const stage = stages.find((candidate) => itemId.startsWith(`${candidate.id}/`));
+			const finishes =
+				stage && stageItems(stage).every((item) => item.id === itemId || completed.has(item.id));
+			const title = allItems.find((item) => item.id === itemId)?.title ?? "";
+			setCheer({
+				count: cheer.count + 1,
+				line: finishes ? stage.robot.done : `Done: ${title}. I can feel that one.`,
+				stageId: finishes ? stage.id : "",
+			});
+		} else {
+			setCheer({ ...cheer, line: "", stageId: "" });
+		}
 		applyDone(itemId, done);
 		saveQueue.current = saveQueue.current
 			.then(() => client.setDone(itemId, done))
@@ -173,17 +213,27 @@ export function App() {
 	}
 
 	const savedNote = account?.notes[current.id] ?? "";
+	const currentIndex = stages.indexOf(current);
+	const progress = new Map(
+		stages.map((stage) => {
+			const items = stageItems(stage);
+			return [stage.id, items.filter((item) => completed.has(item.id)).length / items.length];
+		}),
+	);
+	const currentLine = progress.get(current.id) === 1 ? current.robot.done : current.robot.need;
+
 	return (
 		<>
-			<a className="skip" href={`#${current.id}`}>
+			<a className="skip" href="#stage-title">
 				Skip to the current stage
 			</a>
 			<header className="top">
 				<span className="site">AI Engineering Tracker</span>
 				<nav aria-label="Account">
+					<ThemeButton />
 					{account ? (
 						<>
-							<span>{account.login}</span>
+							<span className="login">{account.login}</span>
 							<button
 								type="button"
 								className="link"
@@ -201,57 +251,70 @@ export function App() {
 			</header>
 
 			<main>
-				<section className="intro">
-					<h1>From API scripts to AI agents</h1>
-					<p>
-						{viewingOwn && !account.isOwner
-							? `Your progress: ${completed.size} of ${allItems.length} pieces done.`
-							: `Ritesh is learning AI engineering in public by building ten projects. ${completed.size} of ${allItems.length} pieces are done.`}{" "}
-						{next && (
-							<>
-								Next:{" "}
-								<a href={`#${nextStage?.id ?? current.id}`}>
-									<strong>{next.title}</strong>
-								</a>
-							</>
-						)}
-					</p>
-					{account && !account.isOwner && (
-						<button type="button" className="link" onClick={() => setShowOwner(!showOwner)}>
-							{showOwner ? "Show my progress" : "Show Ritesh’s progress"}
-						</button>
-					)}
-					<Passage completed={completed} nextId={next?.id} />
-				</section>
+				<nav className="track" aria-label="Stages" ref={track}>
+					<ol>
+						{stages.map((stage, index) => {
+							const amount = progress.get(stage.id) ?? 0;
+							return (
+								<li key={stage.id} className={`tone-${index % 5}`}>
+									<a href={`#${stage.id}`} aria-current={stage === current ? "step" : undefined}>
+										<span className="track-bar">
+											<span style={{ transform: `scaleX(${amount})` }} />
+										</span>
+										{index + 1}. {stage.shortTitle}
+										<span className="visually-hidden">, {Math.round(amount * 100)}% done</span>
+									</a>
+								</li>
+							);
+						})}
+					</ol>
+				</nav>
 
-				<div className="workspace">
-					<nav className="stages" aria-label="Stages">
-						<ol>
-							{stages.map((stage, index) => {
-								const items = stageItems(stage);
-								const done = items.filter((item) => completed.has(item.id)).length;
-								return (
-									<li key={stage.id}>
-										<a
-											href={`#${stage.id}`}
-											aria-current={stage.id === current.id ? "true" : undefined}
-										>
-											<span>
-												{index + 1}. {stage.title}
-											</span>
-											<span className="count">
-												{done}/{items.length}
-												<span className="visually-hidden"> done</span>
-											</span>
-										</a>
-									</li>
-								);
-							})}
-						</ol>
-					</nav>
+				<div className={`workshop tone-${currentIndex % 5}`}>
+					<section className="bench" aria-labelledby="page-title">
+						<h1 id="page-title">
+							{viewingOwn ? "Build your robot" : "Ritesh is building a robot"}
+						</h1>
+						<p>
+							Each AI engineering stage adds a part. {completed.size} of {allItems.length} steps
+							done.
+						</p>
+						<div className="robot-stage">
+							<p className="bubble" key={`${cheer.count}-${current.id}`} aria-live="polite">
+								{cheer.line || currentLine}
+							</p>
+							<Robot
+								progress={progress}
+								currentId={current.id}
+								cheer={cheer.count}
+								onPick={pickStage}
+							/>
+							{cheer.stageId && <Confetti key={cheer.count} />}
+						</div>
+						{next && nextStage && (
+							<a className="button" href={`#${nextStage.id}`}>
+								Next: {next.title}
+							</a>
+						)}
+						{!account && (
+							<p className="invite">
+								<a href="/auth/login">Sign in with GitHub</a> to build your own.
+							</p>
+						)}
+						{account && !account.isOwner && (
+							<button type="button" className="link" onClick={() => setShowOwner(!showOwner)}>
+								{showOwner ? "Show my robot" : "Show Ritesh’s robot"}
+							</button>
+						)}
+					</section>
+
 					<StageView
+						key={current.id}
 						stage={current}
-						number={stages.indexOf(current) + 1}
+						number={currentIndex + 1}
+						total={stages.length}
+						previous={stages[currentIndex - 1]}
+						next={stages[currentIndex + 1]}
 						completed={completed}
 						onToggle={viewingOwn ? toggle : undefined}
 						note={

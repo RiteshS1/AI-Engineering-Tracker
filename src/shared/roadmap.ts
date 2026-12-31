@@ -12,6 +12,9 @@ export interface Tool {
 
 export interface Stage {
 	id: string;
+	shortTitle: string;
+	/** Finishing a stage gives the robot a part. These are its lines before and after. */
+	robot: { part: string; need: string; done: string };
 	title: string;
 	goal: string;
 	topics: Array<Topic>;
@@ -24,6 +27,12 @@ export interface Stage {
 export const stages: Array<Stage> = [
 	{
 		id: "python",
+		shortTitle: "Python",
+		robot: {
+			part: "legs",
+			need: "I can’t stand up yet. Finish this stage and I get legs.",
+			done: "Look, I’ve got legs!",
+		},
 		title: "Python for a TypeScript developer",
 		goal: "Write Python you'd be happy to have reviewed: typed, tested and calm when an API misbehaves.",
 		topics: [
@@ -87,6 +96,12 @@ export const stages: Array<Stage> = [
 	},
 	{
 		id: "llm",
+		shortTitle: "Models",
+		robot: {
+			part: "brain",
+			need: "There’s nothing in my head yet. This stage gives me a brain.",
+			done: "I’ve got a brain. I feel smarter already.",
+		},
 		title: "How language models behave",
 		goal: "Predict what a model will do, what it will cost and how it will fail before you call it.",
 		topics: [
@@ -162,6 +177,12 @@ export const stages: Array<Stage> = [
 	},
 	{
 		id: "search",
+		shortTitle: "Search",
+		robot: {
+			part: "antenna",
+			need: "I can’t find anything out here. An antenna would help.",
+			done: "My antenna works. I can find things now.",
+		},
 		title: "Embeddings and search",
 		goal: "Find the right text by meaning, and know when plain keyword search is better.",
 		topics: [
@@ -225,6 +246,12 @@ export const stages: Array<Stage> = [
 	},
 	{
 		id: "rag",
+		shortTitle: "Documents",
+		robot: {
+			part: "library",
+			need: "I keep making things up. Give me a library to check.",
+			done: "I’ve got a library, so I can show my sources.",
+		},
 		title: "Answering from documents",
 		goal: "Build retrieval-augmented generation (RAG) that cites its sources and says when it doesn't know.",
 		topics: [
@@ -290,6 +317,12 @@ export const stages: Array<Stage> = [
 	},
 	{
 		id: "agents",
+		shortTitle: "Agents",
+		robot: {
+			part: "arms",
+			need: "I can talk, but I can’t do anything. I need arms.",
+			done: "I’ve got arms! I can use tools now.",
+		},
 		title: "Agents from scratch",
 		goal: "Write the agent loop yourself, so no framework can hide it from you later.",
 		topics: [
@@ -360,6 +393,12 @@ export const stages: Array<Stage> = [
 	},
 	{
 		id: "langgraph",
+		shortTitle: "LangGraph",
+		robot: {
+			part: "control panel",
+			need: "I lose my place halfway through a job. I need a control panel.",
+			done: "I can pause now, and pick up where I left off.",
+		},
 		title: "LangChain and LangGraph",
 		goal: "Use the popular framework on purpose, and be able to say what it gained you.",
 		topics: [
@@ -420,6 +459,12 @@ export const stages: Array<Stage> = [
 	},
 	{
 		id: "mcp",
+		shortTitle: "MCP",
+		robot: {
+			part: "plug",
+			need: "I can’t connect to anything. I need a plug.",
+			done: "I’ve got a plug. Connect me to something real.",
+		},
 		title: "Model Context Protocol",
 		goal: "Give any AI app safe access to a real system through one standard interface.",
 		topics: [
@@ -484,6 +529,12 @@ export const stages: Array<Stage> = [
 	},
 	{
 		id: "evals",
+		shortTitle: "Evals",
+		robot: {
+			part: "shield",
+			need: "Am I any good? I need tests, and a shield.",
+			done: "I’m tested, and much harder to trick.",
+		},
 		title: "Evals, tracing and safety",
 		goal: "Prove a change made things better, and find out about failures before your users do.",
 		topics: [
@@ -547,6 +598,12 @@ export const stages: Array<Stage> = [
 	},
 	{
 		id: "production",
+		shortTitle: "Production",
+		robot: {
+			part: "jetpack",
+			need: "I only work on your laptop. Jetpack, please.",
+			done: "Jetpack on. I’m ready for real users.",
+		},
 		title: "Production and system design",
 		goal: "Run an AI system that stays up, stays within budget and fails politely.",
 		topics: [
@@ -611,6 +668,12 @@ export const stages: Array<Stage> = [
 	},
 	{
 		id: "interviews",
+		shortTitle: "Interviews",
+		robot: {
+			part: "bow tie",
+			need: "I can’t go to an interview without a bow tie.",
+			done: "Bow tie on. Let’s go and get hired.",
+		},
 		title: "Showing your work",
 		goal: "Explain what you built, why you built it that way and what you'd change.",
 		topics: [

@@ -4,7 +4,7 @@ My public roadmap for learning AI engineering by building ten projects, from a s
 
 **Live:** https://ai-engineering-tracker.learning-ai.workers.dev
 
-Anyone can read the roadmap and see my progress. Sign in with GitHub to track your own.
+Each stage I finish adds a part to a robot: legs, a brain, a library, arms, and so on. Anyone can see how mine is going. Sign in with GitHub to build your own.
 
 ## Projects
 
