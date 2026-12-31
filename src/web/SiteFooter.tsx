@@ -35,7 +35,8 @@ export function SiteFooter() {
 		<footer className="site-footer">
 			<div className="footer-top">
 				<div>
-					<h2>Ten projects from now, you’ll have proof.</h2>
+					<h2>Fall in love with AI engineering.</h2>
+					<p>Ten projects, ten letters. One lights up below each time you finish a module.</p>
 					<div className="footer-buttons">
 						<Link href={next ? itemPath(next.id) : "/learn"} className="button big">
 							{account && completed.size ? "Keep climbing" : "Start climbing"}
@@ -92,31 +93,30 @@ export function SiteFooter() {
 					</ul>
 				</nav>
 			</div>
-			<div className="footer-data">
-				<p>
-					<strong>Your data:</strong> Signing in saves your GitHub ID, username, progress and notes
-					in a Cloudflare database. Your progress and notes are private. Only Ritesh’s progress is
-					public. There’s no tracking or advertising. Videos play from YouTube, which receives your
-					IP address when you press play.
-				</p>
-				{account && (
-					<p className="actions">
-						<a href="/api/export" download>
-							Export my data
-						</a>
-						<button
-							type="button"
-							className="link danger"
-							onClick={() => deleteDialog.current?.showModal()}
-						>
-							Delete my account
-						</button>
-					</p>
-				)}
-			</div>
 			<div className="footer-end">
-				<p>One letter fills in for every module finished.</p>
-				<p>
+				<div className="footer-data">
+					<p>
+						Signing in saves your GitHub ID, username, progress and notes in a Cloudflare database.
+						Your progress and notes are private. Only Ritesh’s progress is public. There’s no
+						tracking or advertising. Videos play from YouTube, which receives your IP address when
+						you press play.
+					</p>
+					{account && (
+						<p className="actions">
+							<a href="/api/export" download>
+								Export my data
+							</a>
+							<button
+								type="button"
+								className="link danger"
+								onClick={() => deleteDialog.current?.showModal()}
+							>
+								Delete my account
+							</button>
+						</p>
+					)}
+				</div>
+				<p className="built-by">
 					Built with Ramen and Chai by{" "}
 					<a href="https://riteshh.in/" target="_blank" rel="noreferrer" className="signature">
 						riteshh

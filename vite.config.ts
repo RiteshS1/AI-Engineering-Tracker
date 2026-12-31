@@ -1,17 +1,25 @@
 import workersLint from "@cloudflare/oxlint-config/vite-plus";
+import { fileURLToPath } from "node:url";
 import { cloudflare } from "@cloudflare/vite-plugin";
+import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
-	plugins: [react(), cloudflare()],
+	plugins: [react(), tailwindcss(), cloudflare()],
+	resolve: { alias: { "@": fileURLToPath(new URL("src/web", import.meta.url)) } },
 	// Small fonts would otherwise become data: URLs, which our security policy blocks.
 	build: { assetsInlineLimit: 0 },
 	fmt: { useTabs: true },
 	lint: {
 		extends: [workersLint],
 		env: workersLint.env,
-		ignorePatterns: workersLint.ignorePatterns,
+		// shadcn generates these files, and `shadcn add` may replace them.
+		ignorePatterns: [
+			...(workersLint.ignorePatterns ?? []),
+			"src/web/components/ui/**",
+			"src/web/hooks/**",
+		],
 		options: { typeAware: true, typeCheck: true },
 		overrides: [
 			{

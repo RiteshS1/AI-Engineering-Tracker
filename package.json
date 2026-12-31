@@ -15,9 +15,13 @@
 		"deploy:production": "npm run db:production && cf deploy --mode production"
 	},
 	"dependencies": {
+		"@base-ui/react": "^1.10.0",
 		"@fontsource-variable/fredoka": "^6.0.1",
 		"@fontsource-variable/nunito-sans": "^6.0.2",
+		"class-variance-authority": "^0.7.1",
+		"cn": "^0.5.2",
 		"hono": "^5.0.7",
+		"lucide-react": "^1.98.0",
 		"react": "^19.3.1",
 		"react-dom": "^19.3.1",
 		"wouter": "^3.13.0"
@@ -26,10 +30,12 @@
 		"@cloudflare/oxlint-config": "0.3.0",
 		"@cloudflare/vite-plugin": "^2.0.0",
 		"@cloudflare/vitest-plugin": "^1.8.3",
+		"@tailwindcss/vite": "^4.3.5",
 		"@types/react": "^19.3.4",
 		"@types/react-dom": "^19.3.0",
 		"@vitejs/plugin-react": "^6.4.0",
 		"cf": "^1.4.0",
+		"tailwindcss": "^4.3.5",
 		"typescript": "^7.0.2",
 		"vite": "npm:@voidzero-dev/vite-plus-core@8.4.5000",
 		"vite-plus": "^1.12.0",

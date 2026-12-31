@@ -295,14 +295,6 @@ export function ModulePage({ stage, page = "" }: { stage: Stage; page: string | 
 	}
 	return (
 		<article>
-			<p className="crumb">
-				Module {stages.indexOf(stage) + 1}
-				{page && (
-					<>
-						: <Link href={`/learn/${stage.id}`}>{stage.title}</Link>
-					</>
-				)}
-			</p>
 			{view()}
 			{!account && (
 				<p className="invite">

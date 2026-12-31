@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Redirect, Route, Switch, useLocation } from "wouter";
+import type { Stage } from "../shared/roadmap.ts";
 import { stages } from "../shared/roadmap.ts";
 import { Landing } from "./pages/Landing.tsx";
 import { LibraryPage } from "./pages/LibraryPage.tsx";
@@ -25,6 +26,18 @@ function usePageChange(path: string, status: string) {
 			title?.focus({ preventScroll: true });
 		}
 	}, [path, status]);
+}
+
+const PAGE_TITLES: Record<string, string> = {
+	project: "Project",
+	questions: "Interview questions",
+	resources: "Videos and reading",
+	notes: "My notes",
+};
+
+function pageTitle(stage: Stage, page = ""): string {
+	const topic = stage.topics.find((candidate) => candidate.id === `${stage.id}/${page}`);
+	return topic?.title ?? PAGE_TITLES[page] ?? "About this module";
 }
 
 export function App() {
@@ -55,25 +68,24 @@ export function App() {
 				<Route path="/">
 					<Landing />
 				</Route>
-				<Route path="/learn">
-					<Shell>
-						<Overview />
-					</Shell>
-				</Route>
-				<Route path="/learn/library">
-					<Shell>
-						<LibraryPage />
-					</Shell>
-				</Route>
-				<Route path="/learn/:stageId/:page?">
+				{/* One route, so the sidebar keeps its scroll position between pages. */}
+				<Route path="/learn/:stageId?/:page?">
 					{({ stageId, page }) => {
 						const stage = stages.find((candidate) => candidate.id === stageId);
-						return stage ? (
-							<Shell stage={stage}>
-								<ModulePage key={path} stage={stage} page={page} />
+						if (stage) {
+							return (
+								<Shell stage={stage} title={pageTitle(stage, page)}>
+									<ModulePage key={path} stage={stage} page={page} />
+								</Shell>
+							);
+						}
+						if (stageId && (stageId !== "library" || page)) {
+							return <Redirect to="/learn" />;
+						}
+						return (
+							<Shell stage={undefined} title={stageId ? "Videos and reading" : "Overview"}>
+								{stageId ? <LibraryPage /> : <Overview />}
 							</Shell>
-						) : (
-							<Redirect to="/learn" />
 						);
 					}}
 				</Route>
