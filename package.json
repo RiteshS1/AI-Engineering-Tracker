@@ -19,7 +19,8 @@
 		"@fontsource-variable/nunito-sans": "^6.0.2",
 		"hono": "^5.0.7",
 		"react": "^19.3.1",
-		"react-dom": "^19.3.1"
+		"react-dom": "^19.3.1",
+		"wouter": "^3.13.0"
 	},
 	"devDependencies": {
 		"@cloudflare/oxlint-config": "0.3.0",

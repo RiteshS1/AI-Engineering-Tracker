@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 
 interface Part {
 	stageId: string;
@@ -145,13 +145,14 @@ const front: Array<Part> = [
 interface Props {
 	/** How much of each stage is done, from 0 to 1. */
 	progress: ReadonlyMap<string, number>;
-	currentId: string;
+	currentId?: string | undefined;
 	/** Changes on every tick, which replays the happy hop. */
-	cheer: number;
-	onPick: (stageId: string) => void;
+	cheer?: number;
+	onPick?: (stageId: string) => void;
 }
 
-export function Robot({ progress, currentId, cheer, onPick }: Props) {
+export function Robot({ progress, currentId, cheer = 0, onPick }: Props) {
+	const clipId = useId();
 	const svg = useRef<SVGSVGElement>(null);
 
 	useEffect(() => {
@@ -177,8 +178,8 @@ export function Robot({ progress, currentId, cheer, onPick }: Props) {
 		const amount = progress.get(stageId) ?? 0;
 		const state = `${amount === 1 ? " complete" : ""}${stageId === currentId ? " current" : ""}`;
 		return (
-			<g key={stageId} className={`part part-${stageId}${state}`} onClick={() => onPick(stageId)}>
-				<clipPath id={`fill-${stageId}`}>
+			<g key={stageId} className={`part part-${stageId}${state}`} onClick={() => onPick?.(stageId)}>
+				<clipPath id={`${clipId}${stageId}`}>
 					<rect
 						className="fill-level"
 						x={x}
@@ -189,7 +190,7 @@ export function Robot({ progress, currentId, cheer, onPick }: Props) {
 					/>
 				</clipPath>
 				{amount < 1 && <g className="blueprint">{shape}</g>}
-				<g clipPath={`url(#fill-${stageId})`}>{shape}</g>
+				<g clipPath={`url(#${clipId}${stageId})`}>{shape}</g>
 			</g>
 		);
 	};
@@ -197,7 +198,7 @@ export function Robot({ progress, currentId, cheer, onPick }: Props) {
 	return (
 		<svg
 			ref={svg}
-			className="robot"
+			className={onPick ? "robot pickable" : "robot"}
 			viewBox="30 20 372 484"
 			role="img"
 			aria-label={`Robot with ${finished} of ${progress.size} parts finished`}

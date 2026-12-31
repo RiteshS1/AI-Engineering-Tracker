@@ -145,7 +145,7 @@ auth.get("/callback", async (c) => {
 		console.error("Login failed", String(error));
 		return c.redirect("/?login=failed");
 	}
-	return c.redirect("/");
+	return c.redirect("/learn");
 });
 
 auth.post("/logout", async (c) => {

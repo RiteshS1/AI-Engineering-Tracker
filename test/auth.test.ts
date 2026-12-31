@@ -46,7 +46,7 @@ it("signs in and stores only a hash of the session token", async () => {
 	const fetchMock = mockGitHub();
 	const state = github.searchParams.get("state") ?? "";
 	const response = await call(`/auth/callback?code=abc&state=${state}`, { cookies });
-	expect(response.headers.get("Location")).toBe("/");
+	expect(response.headers.get("Location")).toBe("/learn");
 
 	const sent: unknown = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body));
 	expect(sent).toHaveProperty("code_verifier");

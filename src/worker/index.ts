@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
+import { videoIds } from "../shared/media.ts";
 import { api } from "./api.ts";
 import { auth, currentUser } from "./auth.ts";
 import { gate, passedGate } from "./gate.ts";
@@ -12,6 +13,7 @@ const APP_CSP = [
 	"font-src 'self'",
 	"img-src 'self'",
 	"connect-src 'self'",
+	"frame-src https://www.youtube-nocookie.com",
 	"form-action 'self'",
 	"frame-ancestors 'none'",
 	"base-uri 'none'",
@@ -73,6 +75,23 @@ app.use("/api/*", async (c, next) => {
 });
 app.route("/api", api);
 app.all("/api/*", (c) => c.json({ error: "not_found" }, 404));
+
+// Video thumbnails come through here, so YouTube only hears from people who press play.
+app.get("/thumb/:id", async (c) => {
+	const id = c.req.param("id");
+	if (!videoIds.has(id)) {
+		return c.notFound();
+	}
+	const image = await fetch(`https://i.ytimg.com/vi/${id}/hqdefault.jpg`, {
+		cf: { cacheEverything: true, cacheTtl: 86_400 },
+	});
+	if (!image.ok) {
+		return c.notFound();
+	}
+	return new Response(image.body, {
+		headers: { "Content-Type": "image/jpeg", "Cache-Control": "private, max-age=604800" },
+	});
+});
 
 app.get("*", async (c) => {
 	const asset = await c.env.ASSETS.fetch(c.req.raw);

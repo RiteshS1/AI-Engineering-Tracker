@@ -4,24 +4,24 @@ My public roadmap for learning AI engineering by building ten projects, from a s
 
 **Live:** https://ai-engineering-tracker.learning-ai.workers.dev
 
-Each stage I finish adds a part to a robot: legs, a brain, a library, arms, and so on. Anyone can see how mine is going. Sign in with GitHub to build your own.
+It has 60 short lessons, 10 projects split into 46 tasks, and 75 hand-picked videos and articles. Each module I finish adds a part to a robot: legs, a brain, a library, arms, and so on. Anyone can see how mine is going. Sign in with GitHub to build your own.
 
 ## Projects
 
-| Stage | Project                                                  | Repo    |
-| ----- | -------------------------------------------------------- | ------- |
-| 1     | Weather and stocks CLI                                   | Next up |
-| 2     | Daily briefing                                           |         |
-| 3     | Search your own repos and notes                          |         |
-| 4     | **Filings Analyst** (flagship)                           |         |
-| 5     | An agent with no framework                               |         |
-| 6     | The same agent in LangGraph                              |         |
-| 7     | MCP server for my [ERP](https://github.com/RiteshS1/erp) |         |
-| 8     | Evals, tracing and attack tests                          |         |
-| 9     | **Support Ops Agent** (flagship)                         |         |
-| 10    | Mock interviews and case studies                         |         |
+| Module | Project                                                  | Repo    |
+| ------ | -------------------------------------------------------- | ------- |
+| 1      | Weather and stocks CLI                                   | Next up |
+| 2      | Daily briefing                                           |         |
+| 3      | Search your own repos and notes                          |         |
+| 4      | **Filings Analyst** (flagship)                           |         |
+| 5      | An agent with no framework                               |         |
+| 6      | The same agent in LangGraph                              |         |
+| 7      | MCP server for my [ERP](https://github.com/RiteshS1/erp) |         |
+| 8      | Evals, tracing and attack tests                          |         |
+| 9      | **Support Ops Agent** (flagship)                         |         |
+| 10     | Mock interviews and case studies                         |         |
 
-The roadmap is a shorter version of [roadmap.sh/ai-engineer](https://roadmap.sh/ai-engineer), with a project and interview questions for every stage.
+The roadmap is a shorter version of [roadmap.sh/ai-engineer](https://roadmap.sh/ai-engineer), with lessons, a project and interview questions for every module.
 
 ## How it works
 
@@ -39,13 +39,14 @@ One Worker serves the app and the API. Every request goes through it, so the bot
 
 ### Choices and trade-offs
 
-| Choice                   | Why                                                 | What it costs                                               |
-| ------------------------ | --------------------------------------------------- | ----------------------------------------------------------- |
-| Bot check on every page  | Keeps bots away from the login and database         | Search engines only see the check page                      |
-| D1 instead of Postgres   | No servers or connections to manage for a small app | Tied to Cloudflare, with fewer features than Postgres       |
-| OAuth without a library  | I wanted to understand it                           | I have to maintain it. A team should probably use a library |
-| Sessions in the database | Signing out really ends a session                   | One extra query per API request                             |
-| Roadmap in code          | Changes are reviewed and versioned                  | Editing it needs a deploy                                   |
+| Choice                   | Why                                                                               | What it costs                                               |
+| ------------------------ | --------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Bot check on every page  | Keeps bots away from the login and database                                       | Search engines only see the check page                      |
+| D1 instead of Postgres   | No servers or connections to manage for a small app                               | Tied to Cloudflare, with fewer features than Postgres       |
+| OAuth without a library  | I wanted to understand it                                                         | I have to maintain it. A team should probably use a library |
+| Sessions in the database | Signing out really ends a session                                                 | One extra query per API request                             |
+| Videos load on click     | YouTube only hears from people who press play. Thumbnails come through the Worker | One more route to maintain                                  |
+| Roadmap in code          | Changes are reviewed and versioned                                                | Editing it needs a deploy                                   |
 
 ### Security
 
@@ -53,7 +54,7 @@ One Worker serves the app and the API. Every request goes through it, so the bot
 - Login uses `state` and PKCE and requests no GitHub permissions. The GitHub token is never stored.
 - Session tokens are stored as SHA-256 hashes. Cookies are `HttpOnly`, `Secure`, `SameSite=Lax` and locked to the host.
 - Writes need a matching `Origin`, are validated against the roadmap and are rate limited per user.
-- A strict content security policy blocks inline and third-party scripts in the app.
+- A strict content security policy blocks inline and third-party scripts in the app. The only frame it allows is YouTube's privacy-enhanced player.
 - You can export or delete everything stored about you.
 
 Rate limits are approximate because Cloudflare counts them per location.

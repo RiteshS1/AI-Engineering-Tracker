@@ -5,6 +5,8 @@ import { defineConfig } from "vite-plus";
 
 export default defineConfig({
 	plugins: [react(), cloudflare()],
+	// Small fonts would otherwise become data: URLs, which our security policy blocks.
+	build: { assetsInlineLimit: 0 },
 	fmt: { useTabs: true },
 	lint: {
 		extends: [workersLint],

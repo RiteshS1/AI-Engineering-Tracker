@@ -5,6 +5,21 @@ export interface Topic {
 	why: string;
 }
 
+export interface Task {
+	/** Stored in the database, like a topic's. Never rename or reuse one. */
+	id: string;
+	title: string;
+	detail: string;
+}
+
+export interface Phase {
+	id: string;
+	title: string;
+	/** What you can do once the phase is finished. */
+	outcome: string;
+	stageIds: Array<string>;
+}
+
 export interface Tool {
 	name: string;
 	when: string;
@@ -18,11 +33,44 @@ export interface Stage {
 	title: string;
 	goal: string;
 	topics: Array<Topic>;
-	project: Topic & { doneWhen: Array<string> };
+	project: Topic & {
+		flagship?: boolean;
+		/** What it reuses from earlier projects. */
+		buildsOn: string;
+		tasks: Array<Task>;
+		doneWhen: Array<string>;
+	};
 	questions: Array<string>;
 	tools: Array<Tool>;
 	links: Array<{ label: string; url: string }>;
 }
+
+export const phases: Array<Phase> = [
+	{
+		id: "foundations",
+		title: "Foundations",
+		outcome: "You can call any model or API from Python and trust what comes back.",
+		stageIds: ["python", "llm"],
+	},
+	{
+		id: "knowledge",
+		title: "Give it knowledge",
+		outcome: "You can build AI that answers from real documents and shows its sources.",
+		stageIds: ["search", "rag"],
+	},
+	{
+		id: "action",
+		title: "Let it act",
+		outcome: "You can build agents that use tools, pause for people and connect to real systems.",
+		stageIds: ["agents", "langgraph", "mcp"],
+	},
+	{
+		id: "ship",
+		title: "Make it real",
+		outcome: "You can prove it works, run it for users and explain every choice.",
+		stageIds: ["evals", "production", "interviews"],
+	},
+];
 
 export const stages: Array<Stage> = [
 	{
@@ -30,7 +78,7 @@ export const stages: Array<Stage> = [
 		shortTitle: "Python",
 		robot: {
 			part: "legs",
-			need: "I can’t stand up yet. Finish this stage and I get legs.",
+			need: "I can’t stand up yet. Finish this module and I get legs.",
 			done: "Look, I’ve got legs!",
 		},
 		title: "Python for a TypeScript developer",
@@ -69,6 +117,37 @@ export const stages: Array<Stage> = [
 		],
 		project: {
 			id: "python/project",
+			buildsOn: "Nothing. This is the first rung.",
+			tasks: [
+				{
+					id: "python/task-fetch",
+					title: "Fetch one forecast",
+					detail:
+						"Call Open-Meteo for a latitude and longitude, with a timeout, and print the temperature.",
+				},
+				{
+					id: "python/task-validate",
+					title: "Validate the response",
+					detail:
+						"Parse it with a Pydantic model, and show a clear message when the shape is wrong.",
+				},
+				{
+					id: "python/task-stocks",
+					title: "Add a stocks source",
+					detail:
+						"Fetch a price for a ticker behind the same interface, and handle a ticker that doesn't exist.",
+				},
+				{
+					id: "python/task-cache",
+					title: "Cache and retry",
+					detail: "Save responses for a few minutes, and retry only the errors worth retrying.",
+				},
+				{
+					id: "python/task-tests",
+					title: "Test it with the network off",
+					detail: "Cover the success, timeout, bad ticker and changed-shape paths.",
+				},
+			],
 			title: "Weather and stocks CLI",
 			why: "Fetch from two public APIs, validate, cache, and print a clean report.",
 			doneWhen: [
@@ -99,7 +178,7 @@ export const stages: Array<Stage> = [
 		shortTitle: "Models",
 		robot: {
 			part: "brain",
-			need: "There’s nothing in my head yet. This stage gives me a brain.",
+			need: "There’s nothing in my head yet. This module gives me a brain.",
 			done: "I’ve got a brain. I feel smarter already.",
 		},
 		title: "How language models behave",
@@ -143,6 +222,34 @@ export const stages: Array<Stage> = [
 		],
 		project: {
 			id: "llm/project",
+			buildsOn: "The weather and stocks CLI supplies the facts.",
+			tasks: [
+				{
+					id: "llm/task-first-call",
+					title: "Call a local model",
+					detail: "Send the CLI's data to a model in Ollama and print what comes back.",
+				},
+				{
+					id: "llm/task-schema",
+					title: "Ask for structured output",
+					detail: "Define the report as a Pydantic model, and reject anything that doesn't fit.",
+				},
+				{
+					id: "llm/task-check-numbers",
+					title: "Check every number",
+					detail: "Compare each figure in the report with the source data, in plain code.",
+				},
+				{
+					id: "llm/task-hosted",
+					title: "Add a hosted model",
+					detail: "Switch models with one setting, and record speed and token counts for both.",
+				},
+				{
+					id: "llm/task-cases",
+					title: "Score ten saved cases",
+					detail: "Run both models on the same inputs and put the results in a table.",
+				},
+			],
 			title: "Daily briefing",
 			why: "Turn the weather and stocks data into a validated written report.",
 			doneWhen: [
@@ -219,6 +326,36 @@ export const stages: Array<Stage> = [
 		],
 		project: {
 			id: "search/project",
+			buildsOn: "The habit from project 2 of scoring results on saved cases.",
+			tasks: [
+				{
+					id: "search/task-collect",
+					title: "Collect your text",
+					detail:
+						"Read your READMEs, notes and docs, and store each with its path and a content hash.",
+				},
+				{
+					id: "search/task-keyword",
+					title: "Build keyword search",
+					detail: "Use Postgres full-text search. This is the baseline to beat.",
+				},
+				{
+					id: "search/task-vector",
+					title: "Add semantic search",
+					detail: "Create embeddings with a local model and query them with pgvector.",
+				},
+				{
+					id: "search/task-fuse",
+					title: "Combine the two",
+					detail:
+						"Merge both rankings with reciprocal rank fusion and show all three lists side by side.",
+				},
+				{
+					id: "search/task-measure",
+					title: "Measure which one wins",
+					detail: "Write twenty queries with known answers and compare recall@5.",
+				},
+			],
 			title: "Search your own repos and notes",
 			why: "Search everything you've built by meaning, using Postgres and pgvector.",
 			doneWhen: [
@@ -288,8 +425,38 @@ export const stages: Array<Stage> = [
 		],
 		project: {
 			id: "rag/project",
+			flagship: true,
+			buildsOn: "The search engine from project 3 finds the passages.",
+			tasks: [
+				{
+					id: "rag/task-ingest",
+					title: "Load two filings",
+					detail: "Download two annual reports from SEC EDGAR and keep page numbers with the text.",
+				},
+				{
+					id: "rag/task-retrieve",
+					title: "Find the right pages",
+					detail: "Chunk the text, search it, then rerank the top results.",
+				},
+				{
+					id: "rag/task-answer",
+					title: "Answer with citations",
+					detail: "Return each claim with the page it came from, and check that the page exists.",
+				},
+				{
+					id: "rag/task-refuse",
+					title: "Say “I don't know”",
+					detail:
+						"Decline when the passages don't contain the answer, and test it with trick questions.",
+				},
+				{
+					id: "rag/task-score",
+					title: "Publish the scores",
+					detail: "Label thirty questions, then report retrieval and answer scores separately.",
+				},
+			],
 			title: "Filings Analyst",
-			why: "Flagship. Ask questions about public company filings and get answers with page citations.",
+			why: "Ask questions about public company filings and get answers with page citations.",
 			doneWhen: [
 				"Every claim links to the exact page it came from",
 				"It declines questions the filings can't answer",
@@ -364,6 +531,37 @@ export const stages: Array<Stage> = [
 		],
 		project: {
 			id: "agents/project",
+			buildsOn: "Projects 1, 3 and 4 become the agent's tools.",
+			tasks: [
+				{
+					id: "agents/task-tools",
+					title: "Describe three tools",
+					detail: "Wrap weather, search and filings as functions with typed inputs.",
+				},
+				{
+					id: "agents/task-loop",
+					title: "Write the loop",
+					detail:
+						"Send messages, run the requested tool, add its result, and repeat until there's an answer.",
+				},
+				{
+					id: "agents/task-limits",
+					title: "Add limits",
+					detail:
+						"Stop on a maximum number of steps, seconds and tokens, and say which one was hit.",
+				},
+				{
+					id: "agents/task-recover",
+					title: "Recover from tool errors",
+					detail: "Return errors the model can act on, and detect the same call being repeated.",
+				},
+				{
+					id: "agents/task-trace",
+					title: "Save a trace",
+					detail:
+						"Record every message and tool call as JSON, and replay a run without calling the model.",
+				},
+			],
 			title: "An agent with no framework",
 			why: "Answer research questions using your earlier projects as tools.",
 			doneWhen: [
@@ -430,6 +628,29 @@ export const stages: Array<Stage> = [
 		],
 		project: {
 			id: "langgraph/project",
+			buildsOn: "Rebuilds the agent from project 5, using the same tests.",
+			tasks: [
+				{
+					id: "langgraph/task-port",
+					title: "Port the agent",
+					detail: "Recreate the tools and loop as a graph, and make the project 5 tests pass.",
+				},
+				{
+					id: "langgraph/task-persist",
+					title: "Save checkpoints",
+					detail: "Store state in Postgres or SQLite, stop the process mid-run, and resume it.",
+				},
+				{
+					id: "langgraph/task-approve",
+					title: "Pause for approval",
+					detail: "Interrupt before a risky tool and continue with the person's decision.",
+				},
+				{
+					id: "langgraph/task-compare",
+					title: "Compare both versions",
+					detail: "Write up lines of code, speed, token use and what each one made easier.",
+				},
+			],
 			title: "Rebuild it in LangGraph",
 			why: "Same agent, same tests, now with checkpoints and an approval step.",
 			doneWhen: [
@@ -501,6 +722,29 @@ export const stages: Array<Stage> = [
 		],
 		project: {
 			id: "mcp/project",
+			buildsOn: "Your existing ERP is the system, and the agent from project 6 is one client.",
+			tasks: [
+				{
+					id: "mcp/task-read-tools",
+					title: "Add two read-only tools",
+					detail: "Look up stock and orders, and try them in MCP Inspector before using a model.",
+				},
+				{
+					id: "mcp/task-identity",
+					title: "Act as the signed-in user",
+					detail: "Apply the ERP's roles to every call, and test that a limited user is refused.",
+				},
+				{
+					id: "mcp/task-write-tool",
+					title: "Add one safe write",
+					detail: "Propose a change, wait for approval, then apply it once and log it.",
+				},
+				{
+					id: "mcp/task-two-clients",
+					title: "Connect two apps",
+					detail: "Use the same server from a desktop AI app and from your own agent.",
+				},
+			],
 			title: "MCP server for the ERP",
 			why: "Ask about stock and orders in plain language, using your existing ERP.",
 			doneWhen: [
@@ -571,6 +815,35 @@ export const stages: Array<Stage> = [
 		],
 		project: {
 			id: "evals/project",
+			buildsOn: "Tests projects 4 to 7.",
+			tasks: [
+				{
+					id: "evals/task-failures",
+					title: "Collect real failures",
+					detail: "Read fifty traces and group what went wrong. The groups become your evals.",
+				},
+				{
+					id: "evals/task-checks",
+					title: "Write code checks",
+					detail: "Cover citations, limits, formats and permissions without using a model.",
+				},
+				{
+					id: "evals/task-judge",
+					title: "Build one judge",
+					detail: "Label examples yourself, then measure how often the judge agrees with you.",
+				},
+				{
+					id: "evals/task-attacks",
+					title: "Attack your own agent",
+					detail:
+						"Hide instructions in documents and tool results, and check that nothing risky happens.",
+				},
+				{
+					id: "evals/task-ci",
+					title: "Block bad changes",
+					detail: "Run the set in GitHub Actions and fail the build when a score drops.",
+				},
+			],
 			title: "Test everything so far",
 			why: "Add evals, tracing and attack tests to Filings Analyst and your agent.",
 			doneWhen: [
@@ -640,8 +913,44 @@ export const stages: Array<Stage> = [
 		],
 		project: {
 			id: "production/project",
+			flagship: true,
+			buildsOn: "Everything: RAG from 4, the agent from 6, MCP from 7 and evals from 8.",
+			tasks: [
+				{
+					id: "production/task-design",
+					title: "Write the design first",
+					detail:
+						"One page with a diagram, targets for speed and cost, and what happens when each part fails.",
+				},
+				{
+					id: "production/task-policy",
+					title: "Answer policy questions",
+					detail: "Use your RAG pipeline on the store's policies, with citations.",
+				},
+				{
+					id: "production/task-orders",
+					title: "Look up real orders",
+					detail: "Connect to the ERP through your MCP server, as the signed-in customer.",
+				},
+				{
+					id: "production/task-refunds",
+					title: "Propose refunds",
+					detail: "The agent suggests, a person approves, and a retry never pays twice.",
+				},
+				{
+					id: "production/task-dashboard",
+					title: "Build the dashboard",
+					detail: "A TypeScript app showing conversations, approvals, traces and cost.",
+				},
+				{
+					id: "production/task-launch",
+					title: "Launch it",
+					detail:
+						"Deploy with rate limits, a fallback model, and evals that run before each release.",
+				},
+			],
 			title: "Support Ops Agent",
-			why: "Flagship. A support agent for the ERP that answers, looks up orders and proposes refunds.",
+			why: "A support agent for the ERP that answers, looks up orders and proposes refunds.",
 			doneWhen: [
 				"Policy answers cite their source and order data comes through MCP",
 				"A person approves every refund",
@@ -705,6 +1014,29 @@ export const stages: Array<Stage> = [
 		],
 		project: {
 			id: "interviews/project",
+			buildsOn: "Both flagships are the material.",
+			tasks: [
+				{
+					id: "interviews/task-write-ups",
+					title: "Write two case studies",
+					detail: "One page per flagship: the problem, choices, numbers and what failed.",
+				},
+				{
+					id: "interviews/task-videos",
+					title: "Record two demos",
+					detail: "Two minutes each, starting with the result.",
+				},
+				{
+					id: "interviews/task-deep-dive",
+					title: "Do a project deep dive",
+					detail: "Explain a flagship for twenty minutes while someone asks why at every step.",
+				},
+				{
+					id: "interviews/task-system-design",
+					title: "Do a system design round",
+					detail: "Design an AI product you haven't built, out loud, with a diagram.",
+				},
+			],
 			title: "Mock interviews",
 			why: "Three full rounds: system design, project deep dive and live debugging.",
 			doneWhen: [
@@ -731,7 +1063,12 @@ export const stages: Array<Stage> = [
 
 /** Everything that can be ticked in a stage, in the order it's shown. */
 export function stageItems(stage: Stage): Array<{ id: string; title: string }> {
-	return [...stage.topics, stage.project, { id: `${stage.id}/explained`, title: "Explain it" }];
+	return [
+		...stage.topics,
+		...stage.project.tasks,
+		stage.project,
+		{ id: `${stage.id}/explained`, title: "Explain it" },
+	];
 }
 
 export const itemIds: ReadonlySet<string> = new Set(
