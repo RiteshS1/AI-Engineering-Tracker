@@ -1,26 +1,33 @@
-import { useEffect, useState } from "react";
+import { BookOpen, Hammer, MessagesSquare } from "lucide-react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
 import { videos } from "../../shared/media.ts";
 import { phases, stages } from "../../shared/roadmap.ts";
+import { BackToTop } from "../BackToTop.tsx";
+import { LandingNav } from "../LandingNav.tsx";
 import { VideoPlayer } from "../Media.tsx";
+import { gsap, ScrollTrigger, useGSAP, whenMotionIsOk } from "../motion.ts";
 import { Robot } from "../Robot.tsx";
 import { SiteFooter } from "../SiteFooter.tsx";
-import { ThemeButton } from "../ThemeButton.tsx";
 import { stageOf, useTracker } from "../tracker.ts";
 
+const HEADLINE = "From zero to AI engineer, one project at a time".split(" ");
 const featured = new Set(["LPZh9BOjkQs", "D7_ipDqhtwk", "GL0XhAj5LPE"]);
 
 const steps = [
 	{
 		title: "Learn",
+		Icon: BookOpen,
 		text: "Short lessons with one idea each, the usual mistake, and something small to try.",
 	},
 	{
 		title: "Build",
+		Icon: Hammer,
 		text: "One project, split into small tasks. Each becomes its own public repo, with tests.",
 	},
 	{
 		title: "Explain",
+		Icon: MessagesSquare,
 		text: "Three interview questions per module, answered out loud and without notes.",
 	},
 ];
@@ -45,7 +52,7 @@ function useClimb(start: number) {
 					setClimbing(false);
 				}
 			},
-			height === 0 ? 500 : height === stages.length ? 1100 : 210,
+			height === 0 ? 1200 : height === stages.length ? 1100 : 210,
 		);
 		return () => clearTimeout(timer);
 	}, [climbing, height, start]);
@@ -65,10 +72,64 @@ function Ladder() {
 	const stage = stages[rung - 1] ?? stages[0];
 	const built = new Map(stages.map((candidate, index) => [candidate.id, index < height ? 1 : 0]));
 
+	const root = useRef<HTMLElement>(null);
+
+	// The ladder builds itself from the ground up, then the robot climbs it.
+	useGSAP(
+		() =>
+			whenMotionIsOk(() => {
+				gsap
+					.timeline()
+					.from("h1 span", {
+						yPercent: 90,
+						rotation: 7,
+						opacity: 0,
+						duration: 0.7,
+						ease: "back.out(1.8)",
+						stagger: 0.05,
+					})
+					.from(
+						".ladder li",
+						{
+							x: (index: number) => (index % 2 ? 90 : -90),
+							opacity: 0,
+							duration: 0.5,
+							ease: "back.out(1.6)",
+							stagger: { each: 0.06, from: "end" },
+						},
+						0.15,
+					)
+					.fromTo(
+						".summit",
+						{ y: -120, opacity: 0 },
+						{ y: 0, opacity: 1, duration: 0.4, ease: "power2.in" },
+						0.85,
+					)
+					.fromTo(
+						".summit",
+						{ rotation: 12 },
+						{
+							rotation: -3,
+							duration: 1.6,
+							ease: "elastic.out(1.2, 0.25)",
+							immediateRender: false,
+						},
+						1.25,
+					);
+			}),
+		{ scope: root },
+	);
+
 	return (
-		<section className="hero">
+		<section className="hero" id="ladder" ref={root}>
 			<div className="hero-text">
-				<h1 tabIndex={-1}>From zero to AI engineer, one project at a time</h1>
+				<h1 tabIndex={-1}>
+					{HEADLINE.map((word) => (
+						<Fragment key={word}>
+							<span>{word}</span>{" "}
+						</Fragment>
+					))}
+				</h1>
 				<p>
 					If you can call an API, you can start. Climb ten rungs, build ten projects, and finish
 					with two you’d be proud to show in an interview.
@@ -127,103 +188,167 @@ function Ladder() {
 }
 
 function Plan() {
+	const root = useRef<HTMLElement>(null);
+
+	// A trail follows you down the plan, and each number lights up as the robot reaches it.
+	useGSAP(
+		() => {
+			const phasesBox = root.current?.querySelector<HTMLElement>(".phases");
+			const numbers = gsap.utils.toArray<HTMLElement>(".number");
+			const first = numbers[0];
+			const last = numbers.at(-1);
+			if (!phasesBox || !first || !last) {
+				return;
+			}
+			const measure = () => {
+				const box = phasesBox.getBoundingClientRect();
+				const top = first.getBoundingClientRect();
+				const bottom = last.getBoundingClientRect();
+				phasesBox.style.setProperty("--trail-x", `${top.left + top.width / 2 - box.left}px`);
+				phasesBox.style.setProperty("--trail-top", `${top.top + top.height / 2 - box.top}px`);
+				phasesBox.style.setProperty("--trail-length", `${bottom.top - top.top}px`);
+			};
+			measure();
+			ScrollTrigger.create({
+				trigger: first,
+				endTrigger: last,
+				start: "center 55%",
+				end: "center 55%",
+				onRefresh: measure,
+				onUpdate: (self) => phasesBox.style.setProperty("--walked", String(self.progress)),
+			});
+			for (const number of numbers) {
+				ScrollTrigger.create({
+					trigger: number,
+					start: "center 55%",
+					end: "max",
+					toggleClass: "reached",
+				});
+			}
+			// Opening a project moves everything below it.
+			const observer = new ResizeObserver(() => ScrollTrigger.refresh());
+			observer.observe(phasesBox);
+			return () => observer.disconnect();
+		},
+		{ scope: root },
+	);
+
 	return (
-		<section id="plan" className="plan">
+		<section id="plan" className="plan" ref={root}>
 			<h2>The whole plan</h2>
 			<p className="lead">
 				Each project reuses the ones below it, so nothing you build is thrown away. Open one to see
 				its tasks.
 			</p>
-			{phases.map((phase) => (
-				<div className="phase" key={phase.id}>
-					<div className="phase-title">
-						<h3>{phase.title}</h3>
-						<p>{phase.outcome}</p>
-					</div>
-					<div>
-						{stages
-							.filter((stage) => phase.stageIds.includes(stage.id))
-							.map((stage) => {
-								const number = stages.indexOf(stage) + 1;
-								return (
-									<details key={stage.id} className={`tone-${(number - 1) % 5}`}>
-										<summary>
-											<span className="number">{number}</span>
-											<span>
-												<strong>{stage.project.title}</strong>
-												<span className="soft">
-													{stage.title}
-													{stage.project.flagship && ". Flagship project"}
-												</span>
-											</span>
-										</summary>
-										<div className="plan-body">
-											<p>{stage.project.why}</p>
-											<h4>Small projects along the way</h4>
-											<ol>
-												{stage.project.tasks.map((task) => (
-													<li key={task.id}>
-														<strong>{task.title}.</strong> {task.detail}
-													</li>
-												))}
-											</ol>
-											<h4>Reuses</h4>
-											<p>{stage.project.buildsOn}</p>
-											<Link href={`/learn/${stage.id}`}>Open the {stage.shortTitle} module</Link>
-										</div>
-									</details>
-								);
-							})}
-					</div>
+			<div className="phases">
+				<div className="trail" aria-hidden="true">
+					<i />
+					<img src="/favicon.svg" alt="" width="40" height="40" />
 				</div>
-			))}
+				{phases.map((phase) => (
+					<div className="phase" key={phase.id}>
+						<div className="phase-title">
+							<h3>{phase.title}</h3>
+							<p>{phase.outcome}</p>
+						</div>
+						<div>
+							{stages
+								.filter((stage) => phase.stageIds.includes(stage.id))
+								.map((stage) => {
+									const number = stages.indexOf(stage) + 1;
+									return (
+										<details key={stage.id} className={`tone-${(number - 1) % 5}`}>
+											<summary>
+												<span className="number">{number}</span>
+												<span>
+													<strong>{stage.project.title}</strong>
+													<span className="soft">
+														{stage.title}
+														{stage.project.flagship && ". Flagship project"}
+													</span>
+												</span>
+											</summary>
+											<div className="plan-body">
+												<p>{stage.project.why}</p>
+												<h4>Small projects along the way</h4>
+												<ol>
+													{stage.project.tasks.map((task) => (
+														<li key={task.id}>
+															<strong>{task.title}.</strong> {task.detail}
+														</li>
+													))}
+												</ol>
+												<h4>Reuses</h4>
+												<p>{stage.project.buildsOn}</p>
+												<Link href={`/learn/${stage.id}`}>Open the {stage.shortTitle} module</Link>
+											</div>
+										</details>
+									);
+								})}
+						</div>
+					</div>
+				))}
+			</div>
+		</section>
+	);
+}
+
+function Method() {
+	const root = useRef<HTMLElement>(null);
+
+	// Three cards in one deck, dealt out as you scroll.
+	useGSAP(
+		() => {
+			gsap
+				.matchMedia()
+				.add("(prefers-reduced-motion: no-preference) and (min-width: 60rem)", () => {
+					gsap.from("li", {
+						xPercent: (index: number) => (1 - index) * 104,
+						rotation: (index: number) => (index - 1) * 9 + 4,
+						y: 70,
+						ease: "none",
+						scrollTrigger: {
+							trigger: root.current,
+							start: "top 75%",
+							end: "top 25%",
+							scrub: 0.6,
+						},
+					});
+				});
+		},
+		{ scope: root },
+	);
+
+	return (
+		<section className="method" ref={root} id="how">
+			<h2>Every rung works the same way</h2>
+			<ol>
+				{steps.map(({ title, text, Icon }, index) => (
+					<li key={title} className={`tone-${[0, 2, 1][index]}`}>
+						<Icon size={44} strokeWidth={1.8} aria-hidden="true" />
+						<h3>{title}</h3>
+						<p>{text}</p>
+					</li>
+				))}
+			</ol>
+			<p>
+				A project only counts when it runs from its README, has tests or scores, comes with a
+				one-page design note, and you can explain every choice.
+			</p>
 		</section>
 	);
 }
 
 export function Landing() {
-	const { account } = useTracker();
 	return (
 		<>
+			<LandingNav />
 			<div className="landing">
-				<header className="landing-bar">
-					<Link href="/" className="brand">
-						<img src="/favicon.svg" alt="" width="30" height="30" />
-						AI Engineering Tracker
-					</Link>
-					<nav aria-label="Main">
-						<Link href="/learn/library" className="wide-only">
-							Videos and reading
-						</Link>
-						{account ? (
-							<Link href="/learn">Open my course</Link>
-						) : (
-							<a href="/auth/login">
-								Sign in<span className="wide-only"> with GitHub</span>
-							</a>
-						)}
-						<ThemeButton />
-					</nav>
-				</header>
 				<main>
 					<Ladder />
 					<Plan />
-					<section className="method">
-						<h2>Every rung works the same way</h2>
-						<ol>
-							{steps.map((step) => (
-								<li key={step.title}>
-									<h3>{step.title}</h3>
-									<p>{step.text}</p>
-								</li>
-							))}
-						</ol>
-						<p>
-							A project only counts when it runs from its README, has tests or scores, comes with a
-							one-page design note, and you can explain every choice.
-						</p>
-					</section>
-					<section>
+					<Method />
+					<section id="watch">
 						<h2>Learn from people who do this work</h2>
 						<p className="lead">
 							Videos play right inside the lessons.{" "}
@@ -249,6 +374,7 @@ export function Landing() {
 					</section>
 				</main>
 			</div>
+			<BackToTop />
 			<SiteFooter />
 		</>
 	);

@@ -6,6 +6,7 @@ import { Landing } from "./pages/Landing.tsx";
 import { LibraryPage } from "./pages/LibraryPage.tsx";
 import { ModulePage } from "./pages/ModulePage.tsx";
 import { Overview } from "./pages/Overview.tsx";
+import { SearchProvider } from "./SearchMenu.tsx";
 import { Shell } from "./Shell.tsx";
 import { TrackerContext, useTrackerState } from "./tracker.ts";
 
@@ -64,35 +65,37 @@ export function App() {
 
 	return (
 		<TrackerContext value={tracker}>
-			<Switch>
-				<Route path="/">
-					<Landing />
-				</Route>
-				{/* One route, so the sidebar keeps its scroll position between pages. */}
-				<Route path="/learn/:stageId?/:page?">
-					{({ stageId, page }) => {
-						const stage = stages.find((candidate) => candidate.id === stageId);
-						if (stage) {
+			<SearchProvider>
+				<Switch>
+					<Route path="/">
+						<Landing />
+					</Route>
+					{/* One route, so the sidebar keeps its scroll position between pages. */}
+					<Route path="/learn/:stageId?/:page?">
+						{({ stageId, page }) => {
+							const stage = stages.find((candidate) => candidate.id === stageId);
+							if (stage) {
+								return (
+									<Shell stage={stage} title={pageTitle(stage, page)}>
+										<ModulePage key={path} stage={stage} page={page} />
+									</Shell>
+								);
+							}
+							if (stageId && (stageId !== "library" || page)) {
+								return <Redirect to="/learn" />;
+							}
 							return (
-								<Shell stage={stage} title={pageTitle(stage, page)}>
-									<ModulePage key={path} stage={stage} page={page} />
+								<Shell stage={undefined} title={stageId ? "Videos and reading" : "Overview"}>
+									{stageId ? <LibraryPage /> : <Overview />}
 								</Shell>
 							);
-						}
-						if (stageId && (stageId !== "library" || page)) {
-							return <Redirect to="/learn" />;
-						}
-						return (
-							<Shell stage={undefined} title={stageId ? "Videos and reading" : "Overview"}>
-								{stageId ? <LibraryPage /> : <Overview />}
-							</Shell>
-						);
-					}}
-				</Route>
-				<Route>
-					<Redirect to="/" />
-				</Route>
-			</Switch>
+						}}
+					</Route>
+					<Route>
+						<Redirect to="/" />
+					</Route>
+				</Switch>
+			</SearchProvider>
 			<div className="message" role="status">
 				{tracker.message && (
 					<p>

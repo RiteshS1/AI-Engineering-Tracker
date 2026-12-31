@@ -1,4 +1,7 @@
+import type { MouseEvent } from "react";
 import { useState } from "react";
+import { flushSync } from "react-dom";
+import { prefersStillness } from "./motion.ts";
 
 type Theme = "light" | "dark";
 
@@ -14,9 +17,32 @@ export function ThemeButton() {
 	const [theme, setTheme] = useState(currentTheme);
 	const other = theme === "dark" ? "light" : "dark";
 
-	const switchTheme = () => {
+	const apply = () => {
 		document.documentElement.dataset.theme = other;
-		setTheme(other);
+		flushSync(() => setTheme(other));
+	};
+
+	/** The new theme spreads out from the button. Browsers without view transitions just switch. */
+	const switchTheme = (event: MouseEvent<HTMLButtonElement>) => {
+		if (prefersStillness() || !("startViewTransition" in document)) {
+			apply();
+		} else {
+			const box = event.currentTarget.getBoundingClientRect();
+			const x = box.left + box.width / 2;
+			const y = box.top + box.height / 2;
+			const radius = Math.hypot(
+				Math.max(x, window.innerWidth - x),
+				Math.max(y, window.innerHeight - y),
+			);
+			void document
+				.startViewTransition(apply)
+				.ready.then(() =>
+					document.documentElement.animate(
+						{ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+						{ duration: 550, easing: "ease-in-out", pseudoElement: "::view-transition-new(root)" },
+					),
+				);
+		}
 		try {
 			localStorage.setItem("theme", other);
 		} catch {

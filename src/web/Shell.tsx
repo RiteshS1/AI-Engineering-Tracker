@@ -6,8 +6,10 @@ import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar.tsx";
 import { TooltipProvider } from "@/components/ui/tooltip.tsx";
 import type { Stage } from "../shared/roadmap.ts";
 import { stages } from "../shared/roadmap.ts";
+import { BackToTop } from "./BackToTop.tsx";
 import { Confetti } from "./Confetti.tsx";
 import { Robot } from "./Robot.tsx";
+import { SearchButton } from "./SearchMenu.tsx";
 import { SiteFooter } from "./SiteFooter.tsx";
 import { ThemeButton } from "./ThemeButton.tsx";
 import { useTracker } from "./tracker.ts";
@@ -77,12 +79,14 @@ export function Shell({
 								<li aria-current="page">{title}</li>
 							</ol>
 						</nav>
+						<SearchButton />
 						{!account && (
 							<a className="top-sign-in" href="/auth/login">
 								Sign in
 							</a>
 						)}
 						<ThemeButton />
+						<div className="rungs-read" aria-hidden="true" />
 					</header>
 					<div className="page">
 						<div className="content" id="content">
@@ -96,6 +100,7 @@ export function Shell({
 							</aside>
 						)}
 					</div>
+					<BackToTop />
 					<SiteFooter />
 				</div>
 			</SidebarProvider>

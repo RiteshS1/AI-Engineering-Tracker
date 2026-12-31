@@ -39,15 +39,16 @@ One Worker serves the app and the API. Every request goes through it, so the bot
 
 ### Choices and trade-offs
 
-| Choice                    | Why                                                                                        | What it costs                                               |
-| ------------------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
-| Bot check on every page   | Keeps bots away from the login and database                                                | Search engines only see the check page                      |
-| D1 instead of Postgres    | No servers or connections to manage for a small app                                        | Tied to Cloudflare, with fewer features than Postgres       |
-| OAuth without a library   | I wanted to understand it                                                                  | I have to maintain it. A team should probably use a library |
-| Sessions in the database  | Signing out really ends a session                                                          | One extra query per API request                             |
-| Videos load on click      | YouTube only hears from people who press play. Thumbnails come through the Worker          | One more route to maintain                                  |
-| shadcn sidebar on Base UI | Keyboard, focus and phone behaviour are already solved, and it works without inline styles | About 60 kB more JavaScript, compressed                     |
-| Roadmap in code           | Changes are reviewed and versioned                                                         | Editing it needs a deploy                                   |
+| Choice                    | Why                                                                                                                       | What it costs                                                                    |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Bot check on every page   | Keeps bots away from the login and database                                                                               | Search engines only see the check page                                           |
+| D1 instead of Postgres    | No servers or connections to manage for a small app                                                                       | Tied to Cloudflare, with fewer features than Postgres                            |
+| OAuth without a library   | I wanted to understand it                                                                                                 | I have to maintain it. A team should probably use a library                      |
+| Sessions in the database  | Signing out really ends a session                                                                                         | One extra query per API request                                                  |
+| Videos load on click      | YouTube only hears from people who press play. Thumbnails come through the Worker                                         | One more route to maintain                                                       |
+| shadcn sidebar on Base UI | Keyboard, focus and phone behaviour are already solved, and it works without inline styles                                | About 60 kB more JavaScript, compressed                                          |
+| GSAP for animation        | Scroll-linked and sequenced motion that works under the strict content policy. CSS or Motion would do for simpler effects | About 47 kB more JavaScript, compressed. Its licence is free but not open source |
+| Roadmap in code           | Changes are reviewed and versioned                                                                                        | Editing it needs a deploy                                                        |
 
 ### Security
 
