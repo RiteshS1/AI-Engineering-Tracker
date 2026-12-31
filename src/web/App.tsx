@@ -17,6 +17,8 @@ function usePageChange(path: string, status: string) {
 			path === "/" || !title
 				? "AI Engineering Tracker"
 				: `${title.innerText} | AI Engineering Tracker`;
+		// Links like /#plan arrive before the page has rendered, so the browser can’t scroll itself.
+		document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
 		if (lastPath.current !== path) {
 			lastPath.current = path;
 			window.scrollTo(0, 0);

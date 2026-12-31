@@ -232,13 +232,13 @@ export function Shell({ stage, children }: { stage?: Stage; children: ReactNode 
 			</dialog>
 			<div className="content" id="content">
 				<main className={stage ? `tone-${stages.indexOf(stage) % 5}` : "tone-4"}>{children}</main>
-				<SiteFooter />
 			</div>
 			{stage && (
 				<aside className="side-robot" aria-label="Your robot">
 					<Companion stage={stage} />
 				</aside>
 			)}
+			<SiteFooter />
 		</div>
 	);
 }

@@ -638,6 +638,38 @@ code {
 	right: 0;
 }
 
+/* The sign at the top of the ladder */
+.summit {
+	position: absolute;
+	top: 3.3rem;
+	right: 0;
+	left: 8.7rem;
+	width: fit-content;
+	margin: 0 auto;
+	padding: 0.45rem 1.3rem;
+	border-radius: 14px;
+	background: var(--yellow);
+	color: #1b2c34;
+	font-family: var(--display);
+	font-size: 1.6rem;
+	font-weight: 600;
+	transform: rotate(-3deg);
+}
+
+/* Its post */
+.summit::after {
+	content: "";
+	position: absolute;
+	z-index: -1;
+	top: 100%;
+	left: calc(50% - 0.25rem);
+	width: 0.5rem;
+	height: 3.6rem;
+	background: var(--metal);
+	transform: rotate(3deg);
+	transform-origin: top;
+}
+
 .ladder li {
 	height: var(--rung);
 }
@@ -1006,15 +1038,25 @@ code {
 	margin-right: auto;
 }
 
+.shell > .sidebar {
+	grid-row: 1 / 3;
+	align-self: start;
+}
+
+.shell > .site-footer {
+	grid-column: 2 / -1;
+}
+
 .mobile-bar {
 	display: none;
 }
 
 .content {
 	width: 100%;
+	min-height: 78vh;
 	max-width: 54rem;
 	margin: 0 auto;
-	padding: 2.5rem clamp(1.15rem, 4vw, 3.5rem) 0;
+	padding: 2.5rem clamp(1.15rem, 4vw, 3.5rem) 5rem;
 }
 
 .content h1 {
@@ -1032,12 +1074,15 @@ code {
 	font-weight: 700;
 }
 
+/* The robot sticks inside this full-height column, so it stops above the footer. */
 .side-robot {
-	position: sticky;
-	top: 0;
-	align-self: start;
 	width: 16.5rem;
-	padding: 5rem 1.75rem 0 0;
+	padding: 5rem 1.75rem 3rem 0;
+}
+
+.side-robot > .companion {
+	position: sticky;
+	top: 5rem;
 }
 
 .drawer {
@@ -1536,20 +1581,152 @@ textarea {
 /* Footer, dialog and messages */
 
 .site-footer {
-	margin-top: 4.5rem;
-	padding: 0 0 5rem;
+	/* Always the dark palette, so every page ends on the same strong note. */
+	color-scheme: dark;
+	overflow: hidden;
+	padding: clamp(3rem, 6vw, 5rem) clamp(1.15rem, 4vw, 3rem) 0;
+	background: var(--side);
+	color: var(--ink);
+}
+
+.site-footer > * {
+	max-width: 84rem;
+	margin-inline: auto;
+}
+
+.footer-top {
+	display: grid;
+	grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr) minmax(0, 1fr);
+	gap: 2.5rem;
+}
+
+.footer-top h2 {
+	max-width: 15em;
+	font-size: clamp(2rem, 1.3rem + 2.4vw, 3.2rem);
+	line-height: 1.05;
+}
+
+.footer-top h3 {
+	margin-bottom: 0.7rem;
+	color: var(--soft);
+	font-family: inherit;
+	font-size: 1rem;
+	font-weight: 700;
+}
+
+.footer-top ul {
+	list-style: none;
+}
+
+.footer-top li + li {
+	margin-top: 0.5rem;
+}
+
+.footer-top li a {
+	font-size: 1.12rem;
+	text-decoration-color: var(--line);
+}
+
+.footer-top li a:hover {
+	text-decoration-color: currentColor;
+}
+
+.footer-buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.8rem;
+	margin-top: 1.7rem;
+}
+
+.button.coffee {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.6rem;
+	background: var(--yellow);
+	color: #1b2c34;
+}
+
+.coffee path {
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2.2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.coffee:hover svg {
+	animation: sip 500ms ease-in-out;
+}
+
+@keyframes sip {
+	40% {
+		transform: rotate(-18deg) translateY(-2px);
+	}
+}
+
+.footer-data {
+	margin-top: 3rem;
 	color: var(--soft);
 	font-size: 0.95rem;
 }
 
-.site-footer > h2 {
-	margin-bottom: 0.5rem;
-	color: var(--ink);
-	font-size: 1.15rem;
+.footer-data > p:first-child {
+	max-width: 78ch;
 }
 
-.site-footer > p {
-	max-width: 72ch;
+.footer-end {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 0.5rem 2rem;
+	margin-top: 2rem;
+	padding-top: 1.1rem;
+	border-top: 2px solid var(--line);
+}
+
+.footer-end > p:first-child {
+	color: var(--soft);
+}
+
+.signature {
+	padding: 0.1rem 0.5rem;
+	border-radius: 7px;
+	background: var(--mint);
+	color: #1b2c34;
+	font-weight: 700;
+	text-decoration: none;
+}
+
+.signature:hover {
+	background: var(--yellow);
+}
+
+.wordmark {
+	display: block;
+	width: 100%;
+	margin-top: 1.2rem;
+	margin-bottom: -0.4vw;
+	font-family: var(--display);
+	font-size: 158px;
+	font-weight: 600;
+}
+
+/* The fill sits on top of the stroke, which hides the joins inside each letter. */
+.wordmark tspan {
+	fill: var(--side);
+	stroke: var(--soft);
+	stroke-width: 2.5;
+	paint-order: stroke;
+	transition:
+		fill 500ms,
+		stroke 500ms;
+}
+
+.wordmark tspan:hover,
+.wordmark tspan.finished {
+	fill: var(--tone);
+	stroke: var(--tone);
+	transition-duration: 80ms;
 }
 
 .actions {
@@ -1669,6 +1846,24 @@ dialog::backdrop {
 @media (max-width: 34rem) {
 	.wide-only {
 		display: none;
+	}
+
+	/* The word shrinks with the screen, so its outline has to grow to stay visible. */
+	.wordmark tspan {
+		stroke-width: 7;
+	}
+
+	.summit {
+		left: 7rem;
+		font-size: 1.4rem;
+	}
+
+	.footer-top {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.footer-top > :first-child {
+		grid-column: 1 / -1;
 	}
 
 	.landing-bar nav {

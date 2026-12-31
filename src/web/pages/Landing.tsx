@@ -58,7 +58,7 @@ function useClimb(start: number) {
 }
 
 function Ladder() {
-	const { next, completed } = useTracker();
+	const { account, next, completed } = useTracker();
 	const nextStage = next && stageOf(next.id);
 	const start = nextStage ? stages.indexOf(nextStage) + 1 : stages.length;
 	const { rung, height, pick } = useClimb(start);
@@ -74,7 +74,7 @@ function Ladder() {
 					with two you’d be proud to show in an interview.
 				</p>
 				<Link href={nextStage ? `/learn/${nextStage.id}` : "/learn"} className="button big">
-					{completed.size ? "Keep climbing" : "Start climbing"}
+					{account && completed.size ? "Keep climbing" : "Start climbing"}
 				</Link>
 				<a href="#plan" className="plain-link">
 					See the whole plan
@@ -87,6 +87,7 @@ function Ladder() {
 				>
 					<Robot progress={built} cheer={height} />
 				</div>
+				<p className="summit">AI engineer</p>
 				<ol reversed>
 					{stages.toReversed().map((candidate) => {
 						const number = stages.indexOf(candidate) + 1;
@@ -183,69 +184,72 @@ function Plan() {
 export function Landing() {
 	const { account } = useTracker();
 	return (
-		<div className="landing">
-			<header className="landing-bar">
-				<Link href="/" className="brand">
-					<img src="/favicon.svg" alt="" width="30" height="30" />
-					AI Engineering Tracker
-				</Link>
-				<nav aria-label="Main">
-					<Link href="/learn/library" className="wide-only">
-						Videos and reading
+		<>
+			<div className="landing">
+				<header className="landing-bar">
+					<Link href="/" className="brand">
+						<img src="/favicon.svg" alt="" width="30" height="30" />
+						AI Engineering Tracker
 					</Link>
-					{account ? (
-						<Link href="/learn">Open my course</Link>
-					) : (
-						<a href="/auth/login">
-							Sign in<span className="wide-only"> with GitHub</span>
-						</a>
-					)}
-					<ThemeButton />
-				</nav>
-			</header>
-			<main>
-				<Ladder />
-				<Plan />
-				<section className="method">
-					<h2>Every rung works the same way</h2>
-					<ol>
-						{steps.map((step) => (
-							<li key={step.title}>
-								<h3>{step.title}</h3>
-								<p>{step.text}</p>
-							</li>
-						))}
-					</ol>
-					<p>
-						A project only counts when it runs from its README, has tests or scores, comes with a
-						one-page design note, and you can explain every choice.
-					</p>
-				</section>
-				<section>
-					<h2>Learn from people who do this work</h2>
-					<p className="lead">
-						Videos play right inside the lessons. <Link href="/learn/library">Browse them all</Link>
-					</p>
-					<div className="video-grid">
-						{videos
-							.filter((video) => featured.has(video.youtubeId))
-							.map((video) => (
-								<VideoPlayer key={video.youtubeId} video={video} />
+					<nav aria-label="Main">
+						<Link href="/learn/library" className="wide-only">
+							Videos and reading
+						</Link>
+						{account ? (
+							<Link href="/learn">Open my course</Link>
+						) : (
+							<a href="/auth/login">
+								Sign in<span className="wide-only"> with GitHub</span>
+							</a>
+						)}
+						<ThemeButton />
+					</nav>
+				</header>
+				<main>
+					<Ladder />
+					<Plan />
+					<section className="method">
+						<h2>Every rung works the same way</h2>
+						<ol>
+							{steps.map((step) => (
+								<li key={step.title}>
+									<h3>{step.title}</h3>
+									<p>{step.text}</p>
+								</li>
 							))}
-					</div>
-				</section>
-				<section className="after">
-					<h2>And after the top rung?</h2>
-					<p>
-						Pick what your next job needs: fine-tuning, voice and images, or running open models
-						yourself. They’re left out on purpose, because you can get hired without them.
-					</p>
-					<Link href="/learn" className="button big">
-						Open the course
-					</Link>
-				</section>
-			</main>
+						</ol>
+						<p>
+							A project only counts when it runs from its README, has tests or scores, comes with a
+							one-page design note, and you can explain every choice.
+						</p>
+					</section>
+					<section>
+						<h2>Learn from people who do this work</h2>
+						<p className="lead">
+							Videos play right inside the lessons.{" "}
+							<Link href="/learn/library">Browse them all</Link>
+						</p>
+						<div className="video-grid">
+							{videos
+								.filter((video) => featured.has(video.youtubeId))
+								.map((video) => (
+									<VideoPlayer key={video.youtubeId} video={video} />
+								))}
+						</div>
+					</section>
+					<section className="after">
+						<h2>And after the top rung?</h2>
+						<p>
+							Pick what your next job needs: fine-tuning, voice and images, or running open models
+							yourself. They’re left out on purpose, because you can get hired without them.
+						</p>
+						<Link href="/learn" className="button big">
+							Open the course
+						</Link>
+					</section>
+				</main>
+			</div>
 			<SiteFooter />
-		</div>
+		</>
 	);
 }
