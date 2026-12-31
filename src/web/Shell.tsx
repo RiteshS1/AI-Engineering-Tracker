@@ -9,7 +9,7 @@ import { stages } from "../shared/roadmap.ts";
 import { BackToTop } from "./BackToTop.tsx";
 import { Confetti } from "./Confetti.tsx";
 import { Robot } from "./Robot.tsx";
-import { SearchButton } from "./SearchMenu.tsx";
+import { SearchButton, SearchProvider } from "./SearchMenu.tsx";
 import { SiteFooter } from "./SiteFooter.tsx";
 import { ThemeButton } from "./ThemeButton.tsx";
 import { useTracker } from "./tracker.ts";
@@ -55,55 +55,57 @@ export function Shell({
 	useEffect(() => clearCheer(), [stageId, clearCheer]);
 
 	return (
-		<TooltipProvider>
-			<SidebarProvider
-				// The sidebar saves this cookie itself, so it stays how you left it.
-				defaultOpen={!document.cookie.includes("sidebar_state=false")}
-			>
-				<a className="skip" href="#content">
-					Skip to content
-				</a>
-				<AppSidebar stage={stage} />
-				<div className="inset">
-					<header className="top-bar">
-						<SidebarTrigger />
-						<nav aria-label="Breadcrumb">
-							<ol>
-								{stage && (
-									<li>
-										<Link href={`/learn/${stage.id}`}>
-											{stages.indexOf(stage) + 1}. {stage.shortTitle}
-										</Link>
-									</li>
-								)}
-								<li aria-current="page">{title}</li>
-							</ol>
-						</nav>
-						<SearchButton />
-						{!account && (
-							<a className="top-sign-in" href="/auth/login">
-								Sign in
-							</a>
-						)}
-						<ThemeButton />
-						<div className="rungs-read" aria-hidden="true" />
-					</header>
-					<div className="page">
-						<div className="content" id="content">
-							<main className={stage ? `tone-${stages.indexOf(stage) % 5}` : "tone-4"}>
-								{children}
-							</main>
+		<SearchProvider>
+			<TooltipProvider>
+				<SidebarProvider
+					// The sidebar saves this cookie itself, so it stays how you left it.
+					defaultOpen={!document.cookie.includes("sidebar_state=false")}
+				>
+					<a className="skip" href="#content">
+						Skip to content
+					</a>
+					<AppSidebar stage={stage} />
+					<div className="inset">
+						<header className="top-bar">
+							<SidebarTrigger />
+							<nav aria-label="Breadcrumb">
+								<ol>
+									{stage && (
+										<li>
+											<Link href={`/learn/${stage.id}`}>
+												{stages.indexOf(stage) + 1}. {stage.shortTitle}
+											</Link>
+										</li>
+									)}
+									<li aria-current="page">{title}</li>
+								</ol>
+							</nav>
+							<SearchButton />
+							{!account && (
+								<a className="top-sign-in" href="/auth/login">
+									Sign in
+								</a>
+							)}
+							<ThemeButton />
+							<div className="rungs-read" aria-hidden="true" />
+						</header>
+						<div className="page">
+							<div className="content" id="content">
+								<main className={stage ? `tone-${stages.indexOf(stage) % 5}` : "tone-4"}>
+									{children}
+								</main>
+							</div>
+							{stage && (
+								<aside className="side-robot" aria-label="Your robot">
+									<Companion stage={stage} />
+								</aside>
+							)}
 						</div>
-						{stage && (
-							<aside className="side-robot" aria-label="Your robot">
-								<Companion stage={stage} />
-							</aside>
-						)}
+						<BackToTop />
+						<SiteFooter />
 					</div>
-					<BackToTop />
-					<SiteFooter />
-				</div>
-			</SidebarProvider>
-		</TooltipProvider>
+				</SidebarProvider>
+			</TooltipProvider>
+		</SearchProvider>
 	);
 }

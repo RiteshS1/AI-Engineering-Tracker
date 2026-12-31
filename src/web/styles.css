@@ -59,6 +59,7 @@
 	--metal: light-dark(#8fa5af, #8399a3);
 	--dark: light-dark(#34505c, #0f1a1f);
 	--deep: #174a50;
+	--footer: light-dark(#cfe5e8, #174a50);
 	--yellow: #f3c352;
 	--coral: #ec8468;
 	--sky: #79b8dc;
@@ -1835,25 +1836,14 @@ textarea {
 
 /* Footer, dialog and messages */
 
-/* The same deep teal in both themes. */
 .site-footer {
 	position: relative;
 	z-index: 4;
 	overflow-x: clip;
 	padding: clamp(3.5rem, 7vw, 5.5rem) clamp(1.15rem, 3vw, 3rem) 1.4rem;
 	border-radius: clamp(1.8rem, 4vw, 3.2rem) clamp(1.8rem, 4vw, 3.2rem) 0 0;
-	background: var(--deep);
-	--page: #12363c;
-	--well: #22565c;
-	--ink: #eef7f5;
-	--soft: #a9cccc;
-	--line: #35686d;
-	--go: #7ccaa6;
-	--on-go: #10292a;
-	--alert: #ffa3b1;
-	--metal: #9db4bc;
-	--dark: #0c2a30;
-	color: var(--ink);
+	background: var(--footer);
+	--line: color-mix(in srgb, var(--ink) 35%, var(--footer));
 }
 
 .site-footer > * {
@@ -2036,7 +2026,7 @@ textarea {
 	padding: 0.5rem 0.9rem;
 	border-radius: 14px;
 	background: var(--ink);
-	color: #12363c;
+	color: var(--footer);
 	font-size: 0.9rem;
 	line-height: 1.25;
 	white-space: nowrap;

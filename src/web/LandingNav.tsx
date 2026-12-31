@@ -2,7 +2,6 @@ import { Menu, X } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Link } from "wouter";
 import { ScrollTrigger, useGSAP } from "./motion.ts";
-import { SearchButton } from "./SearchMenu.tsx";
 import { ThemeButton } from "./ThemeButton.tsx";
 import { useTracker } from "./tracker.ts";
 
@@ -76,7 +75,6 @@ export function LandingNav() {
 					</ul>
 				</nav>
 				<div className="site-nav-end">
-					<SearchButton />
 					<ThemeButton />
 					{account ? (
 						<Link href="/learn" className="button">

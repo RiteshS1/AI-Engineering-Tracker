@@ -14,7 +14,7 @@ const PAGES = [
 	{ to: "/learn/library", title: "Videos and reading" },
 ];
 
-/** Search across every page, opened with Cmd+K or a SearchButton. */
+/** Search across the course, opened with Cmd+K or a SearchButton. */
 export function SearchProvider({ children }: { children: ReactNode }) {
 	const [open, setOpen] = useState(false);
 	const [, navigate] = useLocation();
