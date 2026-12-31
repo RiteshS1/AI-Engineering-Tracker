@@ -1,0 +1,44 @@
+{
+	"name": "ai-engineering-tracker",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "cf dev",
+		"build": "cf build",
+		"check": "cf workers types && vp check",
+		"format": "vp fmt",
+		"test": "vp test run",
+		"db:local": "cf d1 migrations apply 00000000-0000-4000-8000-000000000000 --local",
+		"db:staging": "cf d1 migrations apply 8f344e84-cacf-4d55-96fc-88d66520eb73",
+		"db:production": "cf d1 migrations apply 7ab55afb-679f-4d81-9c76-12572f602bcd",
+		"deploy:staging": "npm run db:staging && cf deploy --mode staging",
+		"deploy:production": "npm run db:production && cf deploy --mode production"
+	},
+	"dependencies": {
+		"@fontsource-variable/atkinson-hyperlegible-next": "^6.0.1",
+		"hono": "^5.0.7",
+		"react": "^19.3.1",
+		"react-dom": "^19.3.1"
+	},
+	"devDependencies": {
+		"@cloudflare/oxlint-config": "0.3.0",
+		"@cloudflare/vite-plugin": "^2.0.0",
+		"@cloudflare/vitest-plugin": "^1.8.3",
+		"@types/react": "^19.3.4",
+		"@types/react-dom": "^19.3.0",
+		"@vitejs/plugin-react": "^6.4.0",
+		"cf": "^1.4.0",
+		"typescript": "^7.0.2",
+		"vite": "npm:@voidzero-dev/vite-plus-core@8.4.5000",
+		"vite-plus": "^1.12.0",
+		"vitest": "5.1.2"
+	},
+	"overrides": {
+		"vite": "npm:@voidzero-dev/vite-plus-core@8.4.5000",
+		"vitest": "5.1.2",
+		"ws": "^8.23.4"
+	},
+	"engines": {
+		"node": "^22.19.0 || ^24.11.0 || >=26.0.0"
+	}
+}

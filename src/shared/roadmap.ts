@@ -1,0 +1,680 @@
+export interface Topic {
+	/** Stored in the database. Never rename or reuse one. */
+	id: string;
+	title: string;
+	why: string;
+}
+
+export interface Tool {
+	name: string;
+	when: string;
+}
+
+export interface Stage {
+	id: string;
+	title: string;
+	goal: string;
+	topics: Array<Topic>;
+	project: Topic & { doneWhen: Array<string> };
+	questions: Array<string>;
+	tools: Array<Tool>;
+	links: Array<{ label: string; url: string }>;
+}
+
+export const stages: Array<Stage> = [
+	{
+		id: "python",
+		title: "Python for a TypeScript developer",
+		goal: "Write Python you'd be happy to have reviewed: typed, tested and calm when an API misbehaves.",
+		topics: [
+			{
+				id: "python/uv",
+				title: "uv projects",
+				why: "One tool for Python versions, environments and lockfiles. Think npm plus nvm.",
+			},
+			{
+				id: "python/typing",
+				title: "Type hints",
+				why: "Python ignores them at runtime, so a type checker has to enforce them.",
+			},
+			{
+				id: "python/pydantic",
+				title: "Pydantic models",
+				why: "Validates data at the edges like Zod does. Most AI libraries build on it.",
+			},
+			{
+				id: "python/httpx",
+				title: "HTTP with timeouts and retries",
+				why: "Every model call is a slow, unreliable network request.",
+			},
+			{
+				id: "python/async",
+				title: "asyncio",
+				why: "Agents spend most of their time waiting, so run that waiting in parallel.",
+			},
+			{
+				id: "python/pytest",
+				title: "pytest",
+				why: "Test the parsing and failure paths without calling the real API.",
+			},
+		],
+		project: {
+			id: "python/project",
+			title: "Weather and stocks CLI",
+			why: "Fetch from two public APIs, validate, cache, and print a clean report.",
+			doneWhen: [
+				"It survives a timeout, a bad ticker and a changed response shape",
+				"A second run within the cache window makes no network calls",
+				"Tests pass with the network off",
+			],
+		},
+		questions: [
+			"When does retrying a request make an outage worse?",
+			"What does Pydantic give you that type hints don't?",
+			"When does asyncio not make a program faster?",
+		],
+		tools: [
+			{ name: "Poetry", when: "You join an older project that already uses it." },
+			{ name: "requests", when: "You need a simple script with no async." },
+			{ name: "Scrapy", when: "You're crawling many pages, not calling an API." },
+			{ name: "Playwright", when: "The data only appears after JavaScript runs." },
+		],
+		links: [
+			{ label: "uv docs", url: "https://docs.astral.sh/uv/" },
+			{ label: "Pydantic docs", url: "https://docs.pydantic.dev/latest/" },
+			{ label: "roadmap.sh: AI engineer", url: "https://roadmap.sh/ai-engineer" },
+		],
+	},
+	{
+		id: "llm",
+		title: "How language models behave",
+		goal: "Predict what a model will do, what it will cost and how it will fail before you call it.",
+		topics: [
+			{
+				id: "llm/tokens",
+				title: "Tokens and context",
+				why: "They set your cost, your speed and how much the model can see.",
+			},
+			{
+				id: "llm/sampling",
+				title: "Sampling",
+				why: "Why the same prompt can give different answers, and what temperature changes.",
+			},
+			{
+				id: "llm/training",
+				title: "Training or inference",
+				why: "Models don't learn from your chats. You can only change what you send.",
+			},
+			{
+				id: "llm/prompts",
+				title: "Prompt structure",
+				why: "Clear instructions, examples and boundaries beat clever wording.",
+			},
+			{
+				id: "llm/structured",
+				title: "Structured output",
+				why: "Your code needs data it can trust, not a paragraph.",
+			},
+			{
+				id: "llm/streaming",
+				title: "Streaming and caching",
+				why: "Two of the cheapest ways to make an app feel faster and cost less.",
+			},
+			{
+				id: "llm/choosing",
+				title: "Choosing a model",
+				why: "Quality, speed, price and privacy pull in different directions.",
+			},
+		],
+		project: {
+			id: "llm/project",
+			title: "Daily briefing",
+			why: "Turn the weather and stocks data into a validated written report.",
+			doneWhen: [
+				"The same code runs on a local model and a hosted one",
+				"Every number in the report is checked against the source data",
+				"Ten saved cases score each model, with speed and token counts",
+			],
+		},
+		questions: [
+			"Why does a model state wrong facts so confidently?",
+			"How would you halve the cost of an LLM feature?",
+			"When would you run a small local model instead of a large hosted one?",
+		],
+		tools: [
+			{
+				name: "OpenAI, Claude, Gemini",
+				when: "You want the strongest models and no servers to run.",
+			},
+			{ name: "Ollama", when: "You want free, private models on your own machine." },
+			{ name: "OpenRouter", when: "You want to compare many models through one account." },
+			{ name: "LiteLLM", when: "A team needs one internal gateway with budgets and logs." },
+			{ name: "Hugging Face", when: "You need open models, datasets or model cards." },
+		],
+		links: [
+			{ label: "Prompt engineering guide", url: "https://www.promptingguide.ai/" },
+			{ label: "Ollama docs", url: "https://docs.ollama.com/" },
+			{
+				label: "Hugging Face LLM course",
+				url: "https://huggingface.co/learn/llm-course/chapter1/1",
+			},
+		],
+	},
+	{
+		id: "search",
+		title: "Embeddings and search",
+		goal: "Find the right text by meaning, and know when plain keyword search is better.",
+		topics: [
+			{
+				id: "search/embeddings",
+				title: "Embeddings",
+				why: "Text becomes a list of numbers, and similar meanings land close together.",
+			},
+			{
+				id: "search/similarity",
+				title: "Similarity by hand",
+				why: "Write cosine similarity once so vector databases stop being magic.",
+			},
+			{
+				id: "search/keyword",
+				title: "Keyword search",
+				why: "Still the best at names, codes and exact phrases.",
+			},
+			{
+				id: "search/hybrid",
+				title: "Hybrid search",
+				why: "Combining both usually beats either one alone.",
+			},
+			{
+				id: "search/index",
+				title: "Vector indexes",
+				why: "They trade a little accuracy for a lot of speed.",
+			},
+			{
+				id: "search/metadata",
+				title: "Filters and permissions",
+				why: "Search must never return something the user isn't allowed to see.",
+			},
+		],
+		project: {
+			id: "search/project",
+			title: "Search your own repos and notes",
+			why: "Search everything you've built by meaning, using Postgres and pgvector.",
+			doneWhen: [
+				"Keyword, semantic and hybrid results appear side by side",
+				"Twenty test queries show which approach wins, and by how much",
+				"Re-indexing only touches files that changed",
+			],
+		},
+		questions: [
+			"When does keyword search beat semantic search?",
+			"What happens to your index if you change embedding model?",
+			"Do you need a vector database for 10,000 documents?",
+		],
+		tools: [
+			{ name: "Pinecone", when: "You want a managed service and don't want to tune it." },
+			{ name: "Qdrant", when: "You want a fast open-source engine with strong filtering." },
+			{ name: "Weaviate", when: "You want hybrid search and embedding built in." },
+			{ name: "Chroma", when: "You're prototyping on your laptop." },
+			{ name: "Cloudflare Vectorize", when: "Your app already runs on Workers." },
+		],
+		links: [
+			{ label: "pgvector", url: "https://github.com/pgvector/pgvector" },
+			{ label: "Sentence Transformers", url: "https://sbert.net/" },
+		],
+	},
+	{
+		id: "rag",
+		title: "Answering from documents",
+		goal: "Build retrieval-augmented generation (RAG) that cites its sources and says when it doesn't know.",
+		topics: [
+			{
+				id: "rag/parsing",
+				title: "Parsing documents",
+				why: "Tables and PDFs are where many RAG systems quietly break.",
+			},
+			{
+				id: "rag/chunking",
+				title: "Chunking",
+				why: "How you split the text decides what can be found.",
+			},
+			{
+				id: "rag/reranking",
+				title: "Reranking",
+				why: "A second, slower pass moves the best passages to the top.",
+			},
+			{
+				id: "rag/citations",
+				title: "Citations and refusals",
+				why: "People can check an answer that points at its source.",
+			},
+			{
+				id: "rag/retrieval-evals",
+				title: "Retrieval scores",
+				why: "Recall@k tells you whether the search failed or the model did.",
+			},
+			{
+				id: "rag/alternatives",
+				title: "RAG, long context or fine-tuning",
+				why: "Three tools that get confused, and a common interview question.",
+			},
+		],
+		project: {
+			id: "rag/project",
+			title: "Filings Analyst",
+			why: "Flagship. Ask questions about public company filings and get answers with page citations.",
+			doneWhen: [
+				"Every claim links to the exact page it came from",
+				"It declines questions the filings can't answer",
+				"The README publishes retrieval and answer scores, including failures",
+			],
+		},
+		questions: [
+			"An answer is wrong. How do you find out which step failed?",
+			"How would you choose a chunk size?",
+			"When is long context a better choice than RAG?",
+		],
+		tools: [
+			{ name: "LlamaIndex", when: "Your app is mostly about loading and querying documents." },
+			{ name: "Haystack", when: "You want explicit, production-style search pipelines." },
+			{ name: "Cohere Rerank", when: "You want better ranking without hosting a model." },
+			{ name: "GraphRAG", when: "Questions depend on relationships across many documents." },
+		],
+		links: [
+			{
+				label: "SEC EDGAR APIs",
+				url: "https://www.sec.gov/search-filings/edgar-application-programming-interfaces",
+			},
+			{ label: "Ragas metrics", url: "https://docs.ragas.io/en/stable/" },
+		],
+	},
+	{
+		id: "agents",
+		title: "Agents from scratch",
+		goal: "Write the agent loop yourself, so no framework can hide it from you later.",
+		topics: [
+			{
+				id: "agents/tools",
+				title: "Tool calling",
+				why: "The model asks for a tool. Your code decides whether to run it.",
+			},
+			{
+				id: "agents/loop",
+				title: "The agent loop",
+				why: "Reason, act, look at the result, repeat.",
+			},
+			{
+				id: "agents/stopping",
+				title: "Stopping and budgets",
+				why: "Limit steps, time and money, or one bad run can use all three.",
+			},
+			{
+				id: "agents/errors",
+				title: "Tool errors",
+				why: "A useful error message lets the model fix its own mistake.",
+			},
+			{
+				id: "agents/memory",
+				title: "Memory",
+				why: "Decide what to keep, what to summarise and what to forget.",
+			},
+			{
+				id: "agents/context",
+				title: "Context engineering",
+				why: "Most agent failures come from what the model was or wasn't shown.",
+			},
+			{
+				id: "agents/workflow",
+				title: "Workflow or agent",
+				why: "If you already know the steps, plain code is cheaper and safer.",
+			},
+		],
+		project: {
+			id: "agents/project",
+			title: "An agent with no framework",
+			why: "Answer research questions using your earlier projects as tools.",
+			doneWhen: [
+				"The core loop is short enough to explain line by line",
+				"It stops cleanly at its step, time and cost limits",
+				"Every run saves a trace you can replay",
+			],
+		},
+		questions: [
+			"What separates an agent from a workflow?",
+			"Your agent keeps calling the same tool. What do you check?",
+			"How do you make a tool safe to retry?",
+		],
+		tools: [
+			{ name: "OpenAI Agents SDK", when: "You want a light framework with handoffs and tracing." },
+			{ name: "Claude Agent SDK", when: "You want an agent that works with files and a terminal." },
+			{ name: "Pydantic AI", when: "You want typed agents that feel like FastAPI." },
+			{ name: "Vercel AI SDK", when: "The agent lives inside a TypeScript web app." },
+		],
+		links: [
+			{
+				label: "Building effective agents",
+				url: "https://www.anthropic.com/engineering/building-effective-agents",
+			},
+			{ label: "ReAct paper", url: "https://arxiv.org/abs/2210.03629" },
+		],
+	},
+	{
+		id: "langgraph",
+		title: "LangChain and LangGraph",
+		goal: "Use the popular framework on purpose, and be able to say what it gained you.",
+		topics: [
+			{
+				id: "langgraph/create-agent",
+				title: "create_agent",
+				why: "LangChain's ready-made loop, running on LangGraph underneath.",
+			},
+			{
+				id: "langgraph/state",
+				title: "State graphs",
+				why: "Draw the flow as steps and decisions that share one state.",
+			},
+			{
+				id: "langgraph/checkpoints",
+				title: "Checkpoints",
+				why: "Save progress so a crash or restart doesn't lose the run.",
+			},
+			{
+				id: "langgraph/approval",
+				title: "Human approval",
+				why: "Pause before anything risky and continue once a person agrees.",
+			},
+			{
+				id: "langgraph/multi-agent",
+				title: "Multiple agents",
+				why: "Useful for separate contexts, and often a costly mistake otherwise.",
+			},
+		],
+		project: {
+			id: "langgraph/project",
+			title: "Rebuild it in LangGraph",
+			why: "Same agent, same tests, now with checkpoints and an approval step.",
+			doneWhen: [
+				"Stop it mid-run and it continues where it left off",
+				"Risky actions wait for approval",
+				"A short write-up compares both versions with numbers",
+			],
+		},
+		questions: [
+			"What did LangGraph give you that your own loop didn't?",
+			"When would you not use a framework?",
+			"How do you resume a run without repeating a payment?",
+		],
+		tools: [
+			{ name: "CrewAI", when: "You want role-based teams of agents quickly." },
+			{ name: "Google ADK", when: "You're building on Google Cloud." },
+			{ name: "Temporal", when: "Long jobs must survive any crash, with or without AI." },
+			{ name: "n8n", when: "The job is connecting apps and a visual editor is enough." },
+		],
+		links: [
+			{
+				label: "LangGraph overview",
+				url: "https://docs.langchain.com/oss/python/langgraph/overview",
+			},
+			{ label: "LangChain agents", url: "https://docs.langchain.com/oss/python/langchain/agents" },
+		],
+	},
+	{
+		id: "mcp",
+		title: "Model Context Protocol",
+		goal: "Give any AI app safe access to a real system through one standard interface.",
+		topics: [
+			{
+				id: "mcp/roles",
+				title: "Hosts, clients and servers",
+				why: "Who runs what, and who is trusted with what.",
+			},
+			{
+				id: "mcp/primitives",
+				title: "Tools, resources and prompts",
+				why: "Three ways to offer something, each controlled by someone different.",
+			},
+			{
+				id: "mcp/transport",
+				title: "Local and remote servers",
+				why: "The July 2026 version made remote servers stateless and easier to scale.",
+			},
+			{
+				id: "mcp/auth",
+				title: "Authorization",
+				why: "Act as the user with their permissions, never as an all-powerful admin.",
+			},
+			{
+				id: "mcp/design",
+				title: "Designing tools for models",
+				why: "A few clear tools work better than a copy of your whole API.",
+			},
+			{
+				id: "mcp/security",
+				title: "MCP security",
+				why: "Tool descriptions and results are untrusted text the model will read.",
+			},
+		],
+		project: {
+			id: "mcp/project",
+			title: "MCP server for the ERP",
+			why: "Ask about stock and orders in plain language, using your existing ERP.",
+			doneWhen: [
+				"Read-only tools respect the ERP's existing roles",
+				"Changes need approval and are written to an audit log",
+				"It works in at least two different MCP apps",
+			],
+		},
+		questions: [
+			"Why use MCP instead of giving the model your REST API?",
+			"How could a malicious MCP server attack a user?",
+			"What does stateless change about scaling a server?",
+		],
+		tools: [
+			{ name: "FastMCP", when: "You want to build Python servers with little code." },
+			{ name: "MCP Inspector", when: "You need to test a server without a model." },
+			{ name: "OpenAPI", when: "Other programs are the main users, not AI apps." },
+		],
+		links: [
+			{ label: "MCP documentation", url: "https://modelcontextprotocol.io/" },
+			{
+				label: "July 2026 spec changes",
+				url: "https://modelcontextprotocol.io/specification/2026-07-28/changelog",
+			},
+		],
+	},
+	{
+		id: "evals",
+		title: "Evals, tracing and safety",
+		goal: "Prove a change made things better, and find out about failures before your users do.",
+		topics: [
+			{
+				id: "evals/dataset",
+				title: "Test sets from real failures",
+				why: "Thirty real cases teach you more than a thousand invented ones.",
+			},
+			{
+				id: "evals/code-checks",
+				title: "Checks in code",
+				why: "Fast, free and exact. Use them wherever the answer can be computed.",
+			},
+			{
+				id: "evals/judges",
+				title: "Models as judges",
+				why: "Only trust one after comparing it with your own labels.",
+			},
+			{
+				id: "evals/tracing",
+				title: "Tracing",
+				why: "See every step, token and cost behind one bad answer.",
+			},
+			{
+				id: "evals/injection",
+				title: "Prompt injection",
+				why: "Text the model reads can try to give it orders. Limit what it can do.",
+			},
+			{
+				id: "evals/regression",
+				title: "Evals in CI",
+				why: "Block a prompt change that makes results worse, like any failing test.",
+			},
+		],
+		project: {
+			id: "evals/project",
+			title: "Test everything so far",
+			why: "Add evals, tracing and attack tests to Filings Analyst and your agent.",
+			doneWhen: [
+				"A worse prompt fails the build",
+				"Your judge's agreement with your own labels is published",
+				"A set of injection attacks runs on every change",
+			],
+		},
+		questions: [
+			"How do you know your judge model is right?",
+			"Quality dropped overnight and nobody deployed. What happened?",
+			"Can prompt injection be fully prevented?",
+		],
+		tools: [
+			{ name: "Langfuse", when: "You want open-source tracing you can host yourself." },
+			{ name: "LangSmith", when: "Your team is already on LangChain." },
+			{ name: "Arize Phoenix", when: "You want tracing built on OpenTelemetry." },
+			{ name: "Ragas", when: "You're scoring a RAG system." },
+			{ name: "DeepEval", when: "You want evals that look like pytest." },
+		],
+		links: [
+			{ label: "Langfuse docs", url: "https://langfuse.com/docs" },
+			{ label: "OWASP Top 10 for LLM apps", url: "https://genai.owasp.org/llm-top-10/" },
+		],
+	},
+	{
+		id: "production",
+		title: "Production and system design",
+		goal: "Run an AI system that stays up, stays within budget and fails politely.",
+		topics: [
+			{
+				id: "production/api",
+				title: "FastAPI services",
+				why: "The usual way to put a Python AI system behind an API.",
+			},
+			{
+				id: "production/docker",
+				title: "Docker",
+				why: "The same build runs on your laptop, in CI and in the cloud.",
+			},
+			{
+				id: "production/queues",
+				title: "Queues and background jobs",
+				why: "Agent runs last longer than a web request should.",
+			},
+			{
+				id: "production/fallbacks",
+				title: "Fallbacks and rate limits",
+				why: "Your model provider will have a bad day. Decide what happens then.",
+			},
+			{
+				id: "production/budgets",
+				title: "Speed and cost budgets",
+				why: "Set a target for each request and measure the slowest ones.",
+			},
+			{
+				id: "production/delivery",
+				title: "Safe releases",
+				why: "Try prompts and models on staging or a few users first.",
+			},
+		],
+		project: {
+			id: "production/project",
+			title: "Support Ops Agent",
+			why: "Flagship. A support agent for the ERP that answers, looks up orders and proposes refunds.",
+			doneWhen: [
+				"Policy answers cite their source and order data comes through MCP",
+				"A person approves every refund",
+				"The live demo has traces, eval scores and a cost per conversation",
+			],
+		},
+		questions: [
+			"Design a support agent for a million users.",
+			"Your model provider goes down. What do users see?",
+			"Where would you cache, and what could go wrong?",
+		],
+		tools: [
+			{ name: "Kubernetes", when: "A platform team runs many services at scale." },
+			{ name: "Redis", when: "You need fast shared caching, limits or simple queues." },
+			{ name: "Kafka", when: "Many systems read the same large stream of events." },
+			{ name: "vLLM", when: "You serve open models yourself on GPUs." },
+			{ name: "Modal", when: "You need GPUs now and then without managing servers." },
+			{ name: "AWS Bedrock", when: "A company needs models inside its AWS account." },
+		],
+		links: [
+			{ label: "FastAPI docs", url: "https://fastapi.tiangolo.com/" },
+			{ label: "Docker: get started", url: "https://docs.docker.com/get-started/" },
+		],
+	},
+	{
+		id: "interviews",
+		title: "Showing your work",
+		goal: "Explain what you built, why you built it that way and what you'd change.",
+		topics: [
+			{
+				id: "interviews/case-studies",
+				title: "Case studies",
+				why: "Problem, choices, numbers, and what went wrong.",
+			},
+			{
+				id: "interviews/demos",
+				title: "Short demo videos",
+				why: "Many people will watch two minutes. Few will clone a repo.",
+			},
+			{
+				id: "interviews/design",
+				title: "Design walkthroughs",
+				why: "Practise drawing a system while explaining the trade-offs.",
+			},
+			{
+				id: "interviews/failures",
+				title: "Failure stories",
+				why: "What broke and how you found it says more than what worked.",
+			},
+			{
+				id: "interviews/profile",
+				title: "GitHub profile",
+				why: "Pin the flagships and make each README start with the result.",
+			},
+		],
+		project: {
+			id: "interviews/project",
+			title: "Mock interviews",
+			why: "Three full rounds: system design, project deep dive and live debugging.",
+			doneWhen: [
+				"You explain both flagships without notes",
+				"You name the weakest part of each project before being asked",
+				"Every tool choice comes with one alternative and a reason",
+			],
+		},
+		questions: [
+			"Walk me through your best project.",
+			"What would you do differently with more time?",
+			"Which part did AI write, and how did you check it?",
+		],
+		tools: [
+			{ name: "Excalidraw", when: "You want quick sketches in a live interview." },
+			{ name: "Mermaid", when: "You want diagrams that live in a README." },
+		],
+		links: [
+			{ label: "roadmap.sh: AI engineer projects", url: "https://roadmap.sh/ai-engineer/projects" },
+			{ label: "System design primer", url: "https://github.com/donnemartin/system-design-primer" },
+		],
+	},
+];
+
+/** Everything that can be ticked in a stage, in the order it's shown. */
+export function stageItems(stage: Stage): Array<{ id: string; title: string }> {
+	return [...stage.topics, stage.project, { id: `${stage.id}/explained`, title: "Explain it" }];
+}
+
+export const itemIds: ReadonlySet<string> = new Set(
+	stages.flatMap((stage) => stageItems(stage).map((item) => item.id)),
+);
+
+export const stageIds: ReadonlySet<string> = new Set(stages.map((stage) => stage.id));
+
+export const NOTE_MAX_LENGTH = 5000;
